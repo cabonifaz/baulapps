@@ -30,7 +30,8 @@ apps registradas donde su usuario existe, con el rol que cada app le asigna.
 BAUL_ARCHIVO_ENV=.env.staging go run ./cmd/baul migrar   # aplica migraciones
 BAUL_ARCHIVO_ENV=.env.staging go run ./cmd/baul servir   # inicia el servidor
 go test ./internal/...                                   # tests unitarios
-go test -count=1 -p 1 ./pruebas/...                      # integración (usa .env.test; vacía baul_test)
+go test -count=1 -p 1 ./pruebas/...                      # integración completa (usa .env.test; vacía baul_test)
+go test -short -count=1 -p 1 ./pruebas/...               # integración rápida: no vacía ni baja migraciones
 golangci-lint run && gosec ./... && govulncheck ./...    # auditoría local
 ```
 
@@ -98,9 +99,11 @@ cmd/baul/            subcomandos servir | migrar | arrancar
 internal/config/     variables de entorno
 internal/bd/         pool MySQL y migraciones
 internal/middleware/ registro, cabeceras, rate limit, resolución de tenant
-internal/tenants/    dominio de tenants (llama a SP)
+internal/tenants/    tenants: resolución, alta, identidad, preferencias, seguridad, campos
+internal/marca/      colores y contraste WCAG, imágenes, tema CSS, caché de marca
+internal/auditoria/  actor de cada cambio y consulta de la bitácora
 internal/vistas/     render con html/template
-internal/servidor/   rutas y ciclo de vida HTTP
+internal/servidor/   rutas, handlers de todas las pantallas y ciclo de vida HTTP
 db/migrations/       tablas y SP versionados (incrustados en el binario)
 web/                 plantillas y estáticos (incrustados en el binario)
 docs/                guías y manuales
@@ -115,3 +118,22 @@ pruebas/integracion/ tests contra MySQL
   solo el código de referencia (`X-Request-Id`) para buscar en los logs.
 - Los logs son JSON (`log/slog`) y registran solo la ruta, nunca la query, cabeceras ni cuerpos.
 - htmx se sirve desde `/estaticos/js` (versión fijada en el repo), con `allowEval` desactivado.
+- Los handlers viven en `internal/servidor` (un archivo por área); los paquetes de dominio
+  (`tenants`, `marca`, `auditoria`) solo tienen tipos, validaciones puras y llamadas a SP.
+- Toda ruta protegida se registra en `rutasTenant` con su guardia (`admin` o `super`) y se agrega a
+  `rutasProtegidas` en `pruebas/integracion/acceso_test.go`.
+- El `tenant_id` que se pasa a un SP sale siempre de `tenantID(r)` (middleware), nunca del formulario.
+- Todo SP que modifica datos recibe, después de `p_tenant_id`, los parámetros de actor
+  `p_actor_id, p_ip, p_solicitud` (`auditoria.Actor.Args()`) y registra el cambio con
+  `sp_auditoria_registrar` dentro de su transacción.
+- Los SP se llaman con los ayudantes de `internal/bd` (`Ejecutar`, `EjecutarConID`, `UnaFila`, `Filas`),
+  que convierten los `SIGNAL 45000` en `*bd.ErrorNegocio`. Cada código nuevo necesita su texto en
+  `mensajesNegocio` (`internal/servidor/comun.go`); un test lo verifica.
+- Formularios: POST → redirección 303 con `?aviso=<clave>` si salió bien; 422 con el formulario y el
+  mensaje si fue un rechazo de negocio. Los textos de aviso salen de una lista fija, nunca de la URL.
+- CSRF: `http.CrossOriginProtection` global. No se usan tokens en formularios.
+- Marca: se edita en borrador y se publica; `/tema.css` solo emite variables de color re-validadas.
+  Las imágenes se validan por bytes mágicos y se re-codifican a PNG (`marca.ProcesarImagen`).
+- El servidor MySQL corta conexiones inactivas a los 60 s (`wait_timeout`); el pool las descarta a los 45 s.
+- La identidad del usuario llega por `middleware.ConIdentidad`, que solo debe llamar el middleware de
+  sesión (`servidor.ConAutenticador`). Hasta la Fase 3 no hay login: las rutas protegidas responden 401.

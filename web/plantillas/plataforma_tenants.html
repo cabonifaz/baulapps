@@ -1,0 +1,60 @@
+{{define "contenido"}}
+<h1>Tenants</h1>
+
+<form class="buscador" method="get" action="{{.Prefijo}}/plataforma/tenants">
+  <label for="buscar">Buscar</label>
+  <input id="buscar" name="buscar" type="search" value="{{.Datos.Busqueda}}" maxlength="120">
+  <button class="boton boton--secundario" type="submit">Buscar</button>
+</form>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Nombre</th><th>Código</th><th>RUC</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Lista}}
+    <tr>
+      <td>{{.Nombre}}</td>
+      <td><a href="/t/{{.Codigo}}/">{{.Codigo}}</a></td>
+      <td>{{.RUC}}</td>
+      <td><span class="estado estado--{{.Estado}}">{{if .Activo}}Activo{{else}}Suspendido{{end}}</span></td>
+      <td>{{fecha .Creado}}</td>
+      <td>
+        {{if ne .ID 1}}
+        <form method="post" action="{{$.Prefijo}}/plataforma/tenants/{{.ID}}/estado">
+          {{if .Activo}}
+          <input type="hidden" name="estado" value="suspendido">
+          <button class="boton boton--peligro" type="submit">Suspender</button>
+          {{else}}
+          <input type="hidden" name="estado" value="activo">
+          <button class="boton boton--secundario" type="submit">Reactivar</button>
+          {{end}}
+        </form>
+        {{end}}
+      </td>
+    </tr>
+    {{else}}
+    <tr><td colspan="6">No hay tenants que mostrar.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{template "paginacion" .Datos}}
+
+<h2>Crear tenant</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/plataforma/tenants">
+  <label for="codigo">Código</label>
+  <input id="codigo" name="codigo" value="{{.Datos.Nuevo.Codigo}}" required maxlength="32" pattern="[a-z0-9]([a-z0-9\-]{0,30}[a-z0-9])?" autocomplete="off">
+  <p class="nota">Forma parte de la dirección del tenant y no se puede cambiar después. Solo minúsculas, números y guiones.</p>
+
+  <label for="nombre">Nombre</label>
+  <input id="nombre" name="nombre" value="{{.Datos.Nuevo.Nombre}}" required minlength="2" maxlength="120">
+
+  <label for="razon_social">Razón social</label>
+  <input id="razon_social" name="razon_social" value="{{.Datos.Nuevo.RazonSocial}}" maxlength="200">
+
+  <label for="ruc">RUC</label>
+  <input id="ruc" name="ruc" value="{{.Datos.Nuevo.RUC}}" inputmode="numeric" pattern="[0-9]{11}" maxlength="11">
+
+  <button class="boton" type="submit">Crear tenant</button>
+</form>
+{{end}}

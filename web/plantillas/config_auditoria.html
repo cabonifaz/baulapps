@@ -1,0 +1,25 @@
+{{define "contenido"}}
+<h1>Auditoría</h1>
+<p>Registro de los cambios hechos en la configuración, del más reciente al más antiguo.</p>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Fecha</th><th>Acción</th><th>Sobre</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Lista}}
+    <tr>
+      <td>{{fecha .Fecha}}</td>
+      <td>{{.Accion}}</td>
+      <td>{{.Entidad}} {{.EntidadID}}</td>
+      <td>{{if .ActorID}}{{.ActorID}}{{else}}Sistema{{end}}</td>
+      <td>{{.IP}}</td>
+      <td>{{if .Detalle}}<details><summary>Ver</summary><pre class="detalle">{{.Detalle}}</pre></details>{{end}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="6">Todavía no hay cambios registrados.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{template "paginacion" .Datos}}
+{{end}}

@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 	"strings"
@@ -29,6 +30,7 @@ var (
 )
 
 func TestMain(m *testing.M) {
+	flag.Parse()
 	os.Exit(correr(m))
 }
 
@@ -73,8 +75,11 @@ func preparar(dsnApp, dsnMigracion string) error {
 	if bdApp, err = bd.Abrir(dsnApp); err != nil {
 		return err
 	}
-	if err := vaciarBase(bdMigracion); err != nil {
-		return fmt.Errorf("vaciar base de pruebas: %w", err)
+	// Con -short se reutiliza el esquema existente (solo se aplican migraciones nuevas).
+	if !testing.Short() {
+		if err := vaciarBase(bdMigracion); err != nil {
+			return fmt.Errorf("vaciar base de pruebas: %w", err)
+		}
 	}
 	if _, err := bd.Migrar(dsnMigracion, db.Migraciones); err != nil {
 		return err
@@ -130,31 +135,10 @@ func contexto() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), 60*time.Second)
 }
 
-// crearTenant inserta un tenant de prueba y lo elimina al terminar el test.
-func crearTenant(t *testing.T, codigo, nombre, estado string) int64 {
-	t.Helper()
-	ctx, cancelar := contexto()
-	defer cancelar()
-	resultado, err := bdMigracion.ExecContext(ctx,
-		"INSERT INTO tenants (codigo, nombre, estado) VALUES (?, ?, ?)", codigo, nombre, estado)
-	if err != nil {
-		t.Fatalf("crear tenant %s: %v", codigo, err)
-	}
-	id, err := resultado.LastInsertId()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		ctx, cancelar := contexto()
-		defer cancelar()
-		if _, err := bdMigracion.ExecContext(ctx, "DELETE FROM tenants WHERE id = ?", id); err != nil {
-			t.Errorf("limpiar tenant %s: %v", codigo, err)
-		}
-	})
-	return id
-}
-
 func TestMigracionesBajanYVuelvenASubir(t *testing.T) {
+	if testing.Short() {
+		t.Skip("bajar y subir todas las migraciones es lento; se omite con -short")
+	}
 	migrador, err := bd.NuevoMigrador(bdMigracion, db.Migraciones)
 	if err != nil {
 		t.Fatal(err)

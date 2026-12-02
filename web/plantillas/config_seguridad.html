@@ -1,0 +1,38 @@
+{{define "contenido"}}
+<h1>Seguridad</h1>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/seguridad">
+  <h2>Inicio de sesión</h2>
+  <label class="casilla">
+    <input type="checkbox" name="mfa_obligatorio" value="1"{{if .Datos.MFAObligatorio}} checked{{end}}>
+    Exigir verificación en dos pasos (MFA) a todos los usuarios
+  </label>
+
+  <label for="sesion_minutos">Duración de la sesión (minutos)</label>
+  <input id="sesion_minutos" name="sesion_minutos" type="number" min="5" max="1440" value="{{.Datos.SesionMinutos}}" required>
+
+  <label for="max_intentos">Intentos fallidos permitidos</label>
+  <input id="max_intentos" name="max_intentos" type="number" min="3" max="10" value="{{.Datos.MaxIntentos}}" required>
+
+  <label for="bloqueo_minutos">Tiempo de bloqueo (minutos)</label>
+  <input id="bloqueo_minutos" name="bloqueo_minutos" type="number" min="1" max="1440" value="{{.Datos.BloqueoMinutos}}" required>
+
+  <h2>Política de contraseñas</h2>
+  <label for="clave_longitud_minima">Longitud mínima</label>
+  <input id="clave_longitud_minima" name="clave_longitud_minima" type="number" min="12" max="128" value="{{.Datos.ClaveLongitudMinima}}" required>
+
+  <label class="casilla">
+    <input type="checkbox" name="clave_requiere_mayuscula" value="1"{{if .Datos.ClaveRequiereMayuscula}} checked{{end}}>
+    Exigir al menos una mayúscula
+  </label>
+  <label class="casilla">
+    <input type="checkbox" name="clave_requiere_numero" value="1"{{if .Datos.ClaveRequiereNumero}} checked{{end}}>
+    Exigir al menos un número
+  </label>
+  <label class="casilla">
+    <input type="checkbox" name="clave_requiere_simbolo" value="1"{{if .Datos.ClaveRequiereSimbolo}} checked{{end}}>
+    Exigir al menos un símbolo
+  </label>
+
+  <button class="boton" type="submit">Guardar</button>
+</form>
+{{end}}

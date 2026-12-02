@@ -82,3 +82,10 @@ func (d *Directorio) guardar(codigo string, e entrada) {
 	e.caduca = d.ahora().Add(d.vigencia)
 	d.entradas[codigo] = e
 }
+
+// Olvidar vacía la caché; se llama cuando cambia el nombre o el estado de un tenant.
+func (d *Directorio) Olvidar() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	clear(d.entradas)
+}

@@ -1,0 +1,66 @@
+{{define "contenido"}}
+<h1>Campos personalizados</h1>
+<p>Datos adicionales que tu organización pide para cada usuario. Máximo 30 campos.</p>
+
+{{range .Datos.Lista}}
+<section class="tarjeta">
+  <h2>{{.Etiqueta}} <span class="nota">({{.Clave}} · {{.Tipo}})</span></h2>
+  <form class="formulario" method="post" action="{{$.Prefijo}}/configuracion/campos/{{.ID}}">
+    <label for="etiqueta-{{.ID}}">Etiqueta</label>
+    <input id="etiqueta-{{.ID}}" name="etiqueta" value="{{.Etiqueta}}" required maxlength="80">
+
+    {{if eq .Tipo "lista"}}
+    <label for="opciones-{{.ID}}">Opciones (una por línea)</label>
+    <textarea id="opciones-{{.ID}}" name="opciones" rows="4" required>{{.OpcionesTexto}}</textarea>
+    {{end}}
+
+    <label for="orden-{{.ID}}">Orden</label>
+    <input id="orden-{{.ID}}" name="orden" type="number" min="0" max="1000" value="{{.Orden}}" required>
+
+    <label class="casilla">
+      <input type="checkbox" name="obligatorio" value="1"{{if .Obligatorio}} checked{{end}}> Obligatorio
+    </label>
+    <label class="casilla">
+      <input type="checkbox" name="activo" value="1"{{if .Activo}} checked{{end}}> Activo
+    </label>
+
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+  <form method="post" action="{{$.Prefijo}}/configuracion/campos/{{.ID}}/eliminar">
+    <button class="boton boton--peligro" type="submit">Eliminar</button>
+  </form>
+</section>
+{{else}}
+<p class="nota">Todavía no hay campos personalizados.</p>
+{{end}}
+
+<h2>Agregar campo</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/campos">
+  <label for="clave">Clave</label>
+  <input id="clave" name="clave" value="{{.Datos.Nuevo.Clave}}" required maxlength="40" pattern="[a-z][a-z0-9_]{0,39}" autocomplete="off">
+  <p class="nota">Nombre interno, sin espacios. Ejemplo: area_trabajo. No se puede cambiar después.</p>
+
+  <label for="etiqueta">Etiqueta</label>
+  <input id="etiqueta" name="etiqueta" value="{{.Datos.Nuevo.Etiqueta}}" required maxlength="80">
+
+  <label for="tipo">Tipo</label>
+  <select id="tipo" name="tipo">
+    <option value="texto"{{if eq .Datos.Nuevo.Tipo "texto"}} selected{{end}}>Texto</option>
+    <option value="numero"{{if eq .Datos.Nuevo.Tipo "numero"}} selected{{end}}>Número</option>
+    <option value="fecha"{{if eq .Datos.Nuevo.Tipo "fecha"}} selected{{end}}>Fecha</option>
+    <option value="lista"{{if eq .Datos.Nuevo.Tipo "lista"}} selected{{end}}>Lista</option>
+  </select>
+
+  <label for="opciones">Opciones (una por línea, solo para el tipo Lista)</label>
+  <textarea id="opciones" name="opciones" rows="4">{{.Datos.Nuevo.OpcionesTexto}}</textarea>
+
+  <label for="orden">Orden</label>
+  <input id="orden" name="orden" type="number" min="0" max="1000" value="{{.Datos.Nuevo.Orden}}" required>
+
+  <label class="casilla">
+    <input type="checkbox" name="obligatorio" value="1"{{if .Datos.Nuevo.Obligatorio}} checked{{end}}> Obligatorio
+  </label>
+
+  <button class="boton" type="submit">Agregar campo</button>
+</form>
+{{end}}

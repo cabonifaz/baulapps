@@ -23,6 +23,8 @@ type Config struct {
 	NivelLog          slog.Level
 	LimitePorSegundo  float64
 	LimiteRafaga      int
+	// AccesoLocal activa la sesión simulada de desarrollo. Solo válido con Entorno "local".
+	AccesoLocal bool
 }
 
 // Cargar lee las variables de entorno. Si BAUL_ARCHIVO_ENV apunta a un archivo
@@ -40,6 +42,10 @@ func Cargar() (Config, error) {
 		DSN:          os.Getenv("DB_DSN"),
 		DSNMigracion: os.Getenv("DB_DSN_MIGRACION"),
 		DominioBase:  strings.ToLower(strings.Trim(os.Getenv("BAUL_DOMINIO_BASE"), ". ")),
+		AccesoLocal:  os.Getenv("BAUL_ACCESO_LOCAL") == "1",
+	}
+	if cfg.AccesoLocal && cfg.Entorno != "local" {
+		return Config{}, errors.New("BAUL_ACCESO_LOCAL solo se permite con BAUL_ENTORNO=local")
 	}
 
 	var errProxies, errNivel, errTasa, errRafaga error

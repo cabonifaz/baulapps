@@ -1,0 +1,19 @@
+{{define "contenido"}}
+<h1>Identidad</h1>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/identidad">
+  <label for="codigo">Código</label>
+  <input id="codigo" value="{{.Datos.Codigo}}" disabled>
+  <p class="nota">El código forma parte de la dirección del tenant y no se puede cambiar.</p>
+
+  <label for="nombre">Nombre</label>
+  <input id="nombre" name="nombre" value="{{.Datos.Nombre}}" required minlength="2" maxlength="120">
+
+  <label for="razon_social">Razón social</label>
+  <input id="razon_social" name="razon_social" value="{{.Datos.RazonSocial}}" maxlength="200">
+
+  <label for="ruc">RUC</label>
+  <input id="ruc" name="ruc" value="{{.Datos.RUC}}" inputmode="numeric" pattern="[0-9]{11}" maxlength="11">
+
+  <button class="boton" type="submit">Guardar</button>
+</form>
+{{end}}

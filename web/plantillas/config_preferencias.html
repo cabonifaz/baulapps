@@ -1,0 +1,27 @@
+{{define "contenido"}}
+<h1>Preferencias</h1>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/preferencias">
+  <label for="zona_horaria">Zona horaria</label>
+  <input id="zona_horaria" name="zona_horaria" value="{{.Datos.ZonaHoraria}}" required maxlength="64" list="zonas">
+  <datalist id="zonas">
+    <option value="America/Lima"></option>
+    <option value="America/Bogota"></option>
+    <option value="America/Guatemala"></option>
+    <option value="America/Mexico_City"></option>
+    <option value="America/Santiago"></option>
+    <option value="America/Argentina/Buenos_Aires"></option>
+    <option value="America/New_York"></option>
+    <option value="Europe/Madrid"></option>
+    <option value="UTC"></option>
+  </datalist>
+  <p class="nota">Usa el nombre oficial, por ejemplo America/Lima.</p>
+
+  <label for="idioma">Idioma</label>
+  <select id="idioma" name="idioma">
+    <option value="es"{{if eq .Datos.Idioma "es"}} selected{{end}}>Español</option>
+    <option value="en"{{if eq .Datos.Idioma "en"}} selected{{end}}>English</option>
+  </select>
+
+  <button class="boton" type="submit">Guardar</button>
+</form>
+{{end}}

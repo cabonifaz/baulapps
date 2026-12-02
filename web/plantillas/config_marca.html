@@ -1,0 +1,66 @@
+{{define "contenido"}}
+<h1>Marca</h1>
+<p>Los cambios se guardan en un borrador. Nadie más los ve hasta que hagas clic en <strong>Publicar</strong>.</p>
+
+{{if .Datos.HayCambios}}
+<div class="panel panel--aviso">
+  <p>Hay cambios en el borrador que todavía no se publican.</p>
+  <div class="acciones">
+    <a class="boton boton--secundario" href="{{.Prefijo}}/configuracion/marca/vista-previa">Ver vista previa</a>
+    <form method="post" action="{{.Prefijo}}/configuracion/marca/publicar">
+      <button class="boton" type="submit">Publicar</button>
+    </form>
+    <form method="post" action="{{.Prefijo}}/configuracion/marca/descartar">
+      <button class="boton boton--peligro" type="submit">Descartar borrador</button>
+    </form>
+  </div>
+</div>
+{{else}}
+<p class="nota">El borrador es igual a la marca publicada.</p>
+{{end}}
+
+<h2>Colores y texto</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/marca">
+  <label for="color_primario">Color primario</label>
+  <input id="color_primario" name="color_primario" type="color" value="{{.Datos.Borrador.Primario}}" required>
+  <p class="nota">Cabecera, títulos y enlaces. Debe leerse bien sobre fondo blanco.</p>
+
+  <label for="color_secundario">Color secundario</label>
+  <input id="color_secundario" name="color_secundario" type="color" value="{{.Datos.Borrador.Secundario}}" required>
+  <p class="nota">Paneles y el cuerpo del baúl.</p>
+
+  <label for="color_acento">Color de acento</label>
+  <input id="color_acento" name="color_acento" type="color" value="{{.Datos.Borrador.Acento}}" required>
+  <p class="nota">Botones principales.</p>
+
+  <label for="texto_login">Texto de login</label>
+  <textarea id="texto_login" name="texto_login" maxlength="500" rows="3">{{.Datos.Borrador.TextoLogin}}</textarea>
+  <p class="nota">Mensaje de bienvenida que aparece en la pantalla de inicio de sesión.</p>
+
+  <button class="boton" type="submit">Guardar borrador</button>
+</form>
+
+<h2>Imágenes</h2>
+<p class="nota">PNG, JPG o WebP. Máximo 512 KB y 1024 × 1024 píxeles. No se aceptan archivos SVG.</p>
+<div class="rejilla">
+  {{range .Datos.Imagenes}}
+  <section class="tarjeta">
+    <h3>{{.Etiqueta}}</h3>
+    <p class="nota">{{.Ayuda}}</p>
+    {{if .Ruta}}
+    <img class="tarjeta__imagen" src="{{.Ruta}}" alt="{{.Etiqueta}} del borrador">
+    <form method="post" action="{{$.Prefijo}}/configuracion/marca/imagenes/{{.Tipo}}/quitar">
+      <button class="boton boton--peligro" type="submit">Quitar {{.Etiqueta}}</button>
+    </form>
+    {{else}}
+    <p class="tarjeta__vacia">Sin imagen</p>
+    {{end}}
+    <form method="post" enctype="multipart/form-data" action="{{$.Prefijo}}/configuracion/marca/imagenes/{{.Tipo}}">
+      <label for="archivo-{{.Tipo}}">Archivo</label>
+      <input id="archivo-{{.Tipo}}" name="archivo" type="file" accept="image/png,image/jpeg,image/webp" required>
+      <button class="boton boton--secundario" type="submit">Subir {{.Etiqueta}}</button>
+    </form>
+  </section>
+  {{end}}
+</div>
+{{end}}

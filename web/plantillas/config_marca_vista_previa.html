@@ -1,0 +1,35 @@
+{{define "contenido"}}
+<div class="panel panel--aviso">
+  <p><strong>Vista previa.</strong> Así se verá tu marca cuando la publiques. Todavía no es visible para nadie más.</p>
+  <div class="acciones">
+    <a class="boton boton--secundario" href="{{.Prefijo}}/configuracion/marca">Volver a Marca</a>
+    <form method="post" action="{{.Prefijo}}/configuracion/marca/publicar">
+      <button class="boton" type="submit">Publicar</button>
+    </form>
+  </div>
+</div>
+
+<section class="muestra">
+  <h1>Título de ejemplo</h1>
+  <p>Este es un texto normal con <a href="{{.Prefijo}}/configuracion/marca/vista-previa">un enlace de ejemplo</a>.</p>
+
+  <div class="muestra__login">
+    {{with .RutaImagen "logo"}}<img class="muestra__logo" src="{{.}}" alt="Logo">{{end}}
+    <h2>Iniciar sesión</h2>
+    {{if .Datos.TextoLogin}}<p>{{.Datos.TextoLogin}}</p>{{else}}<p class="nota">Aquí aparecerá el texto de login.</p>{{end}}
+    <button class="boton" type="button">Botón principal</button>
+    <button class="boton boton--secundario" type="button">Botón secundario</button>
+  </div>
+
+  <div class="muestra__baul">
+    <div class="muestra__tapa">Tapa del baúl (color secundario)</div>
+    <div class="muestra__compartimento">Compartimento</div>
+  </div>
+
+  <dl class="muestra__colores">
+    <dt>Primario</dt><dd><span class="muestra__color muestra__color--primario">{{.Datos.Primario}}</span></dd>
+    <dt>Secundario</dt><dd><span class="muestra__color muestra__color--secundario">{{.Datos.Secundario}}</span></dd>
+    <dt>Acento</dt><dd><span class="muestra__color muestra__color--acento">{{.Datos.Acento}}</span></dd>
+  </dl>
+</section>
+{{end}}

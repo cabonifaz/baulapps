@@ -5,8 +5,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"regexp"
+
+	"github.com/cabonifaz/baulapps/internal/bd"
 )
 
 // Estados posibles de un tenant.
@@ -15,7 +16,10 @@ const (
 	EstadoSuspendido = "suspendido"
 )
 
-// ErrNoEncontrado indica que no existe un tenant con el código pedido.
+// IDPlataforma es el tenant reservado donde viven los super administradores.
+const IDPlataforma int64 = 1
+
+// ErrNoEncontrado indica que no existe el tenant pedido.
 var ErrNoEncontrado = errors.New("tenant no encontrado")
 
 var patronCodigo = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$`)
@@ -47,21 +51,14 @@ func (r *Repositorio) BuscarPorCodigo(ctx context.Context, codigo string) (Tenan
 	if !CodigoValido(codigo) {
 		return Tenant{}, ErrNoEncontrado
 	}
-	filas, err := r.db.QueryContext(ctx, "CALL sp_tenant_resolver(?)", codigo)
+	var t Tenant
+	hubo, err := bd.UnaFila(ctx, r.db, "CALL sp_tenant_resolver(?)", []any{codigo},
+		&t.ID, &t.Codigo, &t.Nombre, &t.Estado)
 	if err != nil {
-		return Tenant{}, fmt.Errorf("sp_tenant_resolver: %w", err)
+		return Tenant{}, err
 	}
-	defer func() { _ = filas.Close() }()
-
-	if !filas.Next() {
-		if err := filas.Err(); err != nil {
-			return Tenant{}, fmt.Errorf("sp_tenant_resolver: %w", err)
-		}
+	if !hubo {
 		return Tenant{}, ErrNoEncontrado
 	}
-	var t Tenant
-	if err := filas.Scan(&t.ID, &t.Codigo, &t.Nombre, &t.Estado); err != nil {
-		return Tenant{}, fmt.Errorf("sp_tenant_resolver: %w", err)
-	}
-	return t, filas.Err()
+	return t, nil
 }

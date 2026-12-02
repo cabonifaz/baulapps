@@ -93,21 +93,6 @@ func TestUsuarioDeAplicacionSoloTieneExecute(t *testing.T) {
 	}
 }
 
-func handlerDePrueba(t *testing.T, dominioBase string, registro *bytes.Buffer) http.Handler {
-	t.Helper()
-	logger := slog.New(slog.NewJSONHandler(registro, nil))
-	cfg := config.Config{Entorno: "test", DominioBase: dominioBase, LimitePorSegundo: 1000, LimiteRafaga: 1000}
-	srv, err := servidor.Nuevo(cfg, bdApp, logger)
-	if err != nil {
-		t.Fatal(err)
-	}
-	handler, err := srv.Handler()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return handler
-}
-
 func pedir(handler http.Handler, host, ruta string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(http.MethodGet, ruta, nil)
 	r.Host = host

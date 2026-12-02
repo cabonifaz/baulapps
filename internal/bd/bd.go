@@ -15,7 +15,7 @@ const (
 	maxConexiones       = 10
 	maxConexionesOcio   = 5
 	vidaMaximaConexion  = 5 * time.Minute
-	ocioMaximoConexion  = 2 * time.Minute
+	ocioMaximoConexion  = 45 * time.Second // menor al wait_timeout del servidor (60 s)
 	zonaHorariaDeSesion = "'+00:00'"
 )
 

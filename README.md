@@ -12,7 +12,7 @@ Las reglas del proyecto están en [CLAUDE.md](CLAUDE.md).
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Base: estructura, configuración, MySQL, migraciones, middleware, CI, Docker | Hecha |
-| 2 | Tenants y configuración | Pendiente |
+| 2 | Tenants y configuración (identidad, marca, preferencias, seguridad, campos, auditoría) | Hecha |
 | 3 | Usuarios y login | Pendiente |
 | 4 | Proveedor SSO (OIDC) | Pendiente |
 | 5 | Registro de apps | Pendiente |
@@ -73,7 +73,8 @@ GRANT EXECUTE ON baul_<amb>.* TO 'baul_<amb>_app'@'%';
 
 ```bash
 go test ./internal/...                 # unitarias
-go test -count=1 -p 1 ./pruebas/...    # integración contra baul_test (lee .env.test)
+go test -count=1 -p 1 ./pruebas/...         # integración completa contra baul_test (lee .env.test)
+go test -short -count=1 -p 1 ./pruebas/...  # integración rápida: reutiliza el esquema ya migrado
 golangci-lint run
 gosec ./...
 govulncheck ./...

@@ -1,8 +1,17 @@
+/* Valores por defecto. /tema.css de cada tenant sobrescribe las variables de color. */
 :root {
-  --color-primario: #1f3a5f;
+  --color-primario: #1F3A5F;
+  --color-sobre-primario: #FFFFFF;
+  --color-secundario: #5B4636;
+  --color-sobre-secundario: #FFFFFF;
+  --color-acento: #B45309;
+  --color-sobre-acento: #FFFFFF;
   --color-texto: #1b1f24;
-  --color-fondo: #f6f4ef;
+  --color-fondo: #ffffff;
+  --color-borde: #c9ced6;
   --color-nota: #5a6270;
+  --color-exito: #14653a;
+  --color-error: #a11a1a;
 }
 
 * { box-sizing: border-box; }
@@ -15,24 +24,111 @@ body {
   line-height: 1.5;
 }
 
-.cabecera {
-  background: var(--color-primario);
-  padding: 0.75rem 1.5rem;
+h1, h2, h3 { color: var(--color-primario); line-height: 1.25; }
+a { color: var(--color-primario); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
 }
 
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  padding: 0.75rem 1.5rem;
+}
 .cabecera__marca {
-  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-sobre-primario);
   font-weight: 600;
   text-decoration: none;
 }
+.cabecera__logo { height: 2rem; width: auto; }
 
-.contenido {
-  max-width: 60rem;
-  margin: 2rem auto;
-  padding: 0 1.5rem;
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--color-borde);
 }
+.menu__grupo { color: var(--color-nota); font-size: 0.875rem; font-weight: 600; }
+.menu__enlace { padding: 0.25rem 0; text-decoration: none; }
+.menu__enlace--activo { border-bottom: 3px solid var(--color-acento); font-weight: 600; }
 
-.nota {
-  color: var(--color-nota);
-  font-size: 0.875rem;
+.contenido { max-width: 64rem; margin: 2rem auto; padding: 0 1.5rem; }
+.nota { color: var(--color-nota); font-size: 0.875rem; }
+
+.mensaje { padding: 0.75rem 1rem; border-radius: 0.375rem; border: 1px solid; }
+.mensaje--exito { color: var(--color-exito); border-color: var(--color-exito); }
+.mensaje--error { color: var(--color-error); border-color: var(--color-error); }
+
+.formulario { display: grid; gap: 0.5rem; max-width: 34rem; margin-bottom: 2rem; }
+.formulario label { font-weight: 600; margin-top: 0.5rem; }
+.formulario .nota { margin: 0; }
+input, select, textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.375rem;
+  background: #ffffff;
+  color: var(--color-texto);
 }
+input[type="color"] { padding: 0.125rem; width: 4rem; height: 2.5rem; }
+input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
+.casilla { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
+
+.boton {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--color-acento);
+  border-radius: 0.375rem;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  text-decoration: none;
+  cursor: pointer;
+  justify-self: start;
+}
+.boton--secundario { background: #ffffff; color: var(--color-primario); border-color: var(--color-primario); }
+.boton--peligro { background: #ffffff; color: var(--color-error); border-color: var(--color-error); }
+
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.buscador { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+.paginacion { display: flex; gap: 1rem; align-items: center; margin: 1rem 0 2rem; }
+
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--color-borde); vertical-align: top; }
+.estado { font-weight: 600; }
+.estado--activo { color: var(--color-exito); }
+.estado--suspendido { color: var(--color-error); }
+.detalle { white-space: pre-wrap; word-break: break-word; font-size: 0.8125rem; max-width: 28rem; }
+
+.panel { padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; }
+.panel--aviso { border: 2px solid var(--color-acento); }
+
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.tarjeta { border: 1px solid var(--color-borde); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+.tarjeta form { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+.tarjeta__imagen { max-width: 100%; max-height: 8rem; border: 1px solid var(--color-borde); }
+.tarjeta__vacia { color: var(--color-nota); font-style: italic; }
+
+/* Vista previa de la marca */
+.muestra__login { border: 1px solid var(--color-borde); border-radius: 0.5rem; padding: 1.5rem; max-width: 24rem; margin: 1.5rem 0; }
+.muestra__logo { max-height: 4rem; max-width: 100%; }
+.muestra__baul { max-width: 24rem; margin: 1.5rem 0; border-radius: 0.5rem; overflow: hidden; border: 2px solid var(--color-secundario); }
+.muestra__tapa { background: var(--color-secundario); color: var(--color-sobre-secundario); padding: 1rem; font-weight: 600; }
+.muestra__compartimento { padding: 1rem; }
+.muestra__colores { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; align-items: center; }
+.muestra__colores dd { margin: 0; }
+.muestra__color { display: inline-block; padding: 0.375rem 0.75rem; border-radius: 0.375rem; font-family: ui-monospace, monospace; }
+.muestra__color--primario { background: var(--color-primario); color: var(--color-sobre-primario); }
+.muestra__color--secundario { background: var(--color-secundario); color: var(--color-sobre-secundario); }
+.muestra__color--acento { background: var(--color-acento); color: var(--color-sobre-acento); }
