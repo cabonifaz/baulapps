@@ -1,0 +1,34 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - errorlint
+    - funlen
+    - gocritic
+    - gocyclo
+    - gosec
+    - noctx
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+    - unparam
+  settings:
+    funlen:
+      lines: 60
+      statements: 40
+    gocyclo:
+      min-complexity: 12
+  exclusions:
+    rules:
+      # Los tests usan tablas de casos largas y SQL de preparación de datos.
+      - path: _test\.go
+        linters: [funlen, gosec, noctx, gocyclo]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

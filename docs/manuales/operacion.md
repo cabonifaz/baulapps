@@ -1,0 +1,59 @@
+# Manual de operación
+
+## Qué es
+
+Reúne lo necesario para poner en marcha Baúl y mantenerlo funcionando: despliegue, base de datos,
+migraciones y revisión del estado del servicio.
+
+## Quién lo usa
+
+| Rol | Qué puede hacer |
+|---|---|
+| Equipo técnico | Desplegar, aplicar migraciones, revisar el estado y los registros |
+
+## Piezas del sistema
+
+- **Monolito:** un solo programa (`baul`) que atiende las pantallas y, más adelante, el inicio de sesión único.
+- **MySQL:** una base por ambiente (`baul_staging`, `baul_preprod`, `baul_prod`). Cada base tiene un
+  usuario para migraciones y otro, más limitado, para el programa.
+
+## Comandos del programa
+
+| Comando | Qué hace |
+|---|---|
+| `baul migrar` | Aplica los cambios pendientes de base de datos |
+| `baul servir` | Inicia el servidor web |
+| `baul arrancar` | Aplica los cambios pendientes y luego inicia el servidor (lo usa el despliegue) |
+
+## Direcciones útiles
+
+| Dirección | Qué muestra |
+|---|---|
+| `/salud` | `ok` si el servidor y la base de datos responden |
+| `/t/{codigo}/` | La entrada de un tenant, por ejemplo `/t/plataforma/` |
+| `https://{codigo}.{dominio}/` | La entrada de un tenant por subdominio, cuando hay dominio configurado |
+
+## Reglas
+
+- Los cambios de base de datos se hacen solo con migraciones; nunca a mano en el servidor.
+- El programa se conecta con un usuario que solo puede ejecutar procedimientos almacenados.
+- Si un tenant está suspendido, sus direcciones responden "Acceso no permitido". El cambio puede
+  tardar hasta 30 segundos en notarse.
+- Cada página de error muestra un **Código de referencia**. Con ese código se ubica el detalle en los
+  registros del servidor (campo `id`).
+- Cada dirección IP tiene un límite de solicitudes por segundo. Al superarlo aparece
+  "Demasiadas solicitudes".
+
+## Guías paso a paso
+
+- [Desplegar en Railway](../guias/operacion/desplegar-en-railway.md)
+- [Aplicar migraciones](../guias/operacion/aplicar-migraciones.md)
+
+## Preguntas frecuentes
+
+**El despliegue falla al iniciar.**
+Revisa los registros del servicio. Lo más común es una variable `DB_DSN` o `DB_DSN_MIGRACION` mal
+escrita, o que el servidor MySQL no acepte la conexión.
+
+**`/salud` responde "no disponible".**
+El servidor no logra hablar con MySQL. Verifica que la base esté encendida y que las credenciales sigan vigentes.
