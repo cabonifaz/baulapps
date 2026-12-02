@@ -102,3 +102,12 @@ func TestLecturaDeParametros(t *testing.T) {
 		t.Fatal("estadoDeLectura inesperado")
 	}
 }
+
+func TestTextoValidoRechazaBytesQueNoSonUTF8(t *testing.T) {
+	if !textoValido(url.Values{"nombre": {"María Ñandú", ""}}) {
+		t.Fatal("el texto UTF-8 debe aceptarse")
+	}
+	if textoValido(url.Values{"nombre": {"Mar\xeda"}}) {
+		t.Fatal("un valor en Latin-1 debe rechazarse")
+	}
+}

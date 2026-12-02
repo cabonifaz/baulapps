@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"unicode/utf8"
 
 	"github.com/cabonifaz/baulapps/internal/auditoria"
 	"github.com/cabonifaz/baulapps/internal/bd"
@@ -161,6 +162,10 @@ func (s *Servidor) leerFormulario(w http.ResponseWriter, r *http.Request) bool {
 		s.vistas.Error(w, r, estadoDeLectura(err))
 		return false
 	}
+	if !textoValido(r.PostForm) {
+		s.vistas.Error(w, r, http.StatusBadRequest)
+		return false
+	}
 	return true
 }
 
@@ -220,3 +225,16 @@ func nuevaPaginacion(pagina, total int) paginacion {
 }
 
 func formatoID(id int64) string { return strconv.FormatInt(id, 10) }
+
+// textoValido rechaza formularios con bytes que no son UTF-8: MySQL no los acepta y
+// ningún navegador los envía.
+func textoValido(formulario url.Values) bool {
+	for _, valores := range formulario {
+		for _, valor := range valores {
+			if !utf8.ValidString(valor) {
+				return false
+			}
+		}
+	}
+	return true
+}
