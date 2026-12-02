@@ -1,0 +1,20 @@
+CREATE TABLE usuarios (
+  id                   BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  tenant_id            BIGINT UNSIGNED NOT NULL,
+  correo               VARCHAR(254) NOT NULL,
+  nombre               VARCHAR(120) NOT NULL,
+  hash_clave           VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  rol                  ENUM('super_admin','admin_tenant','usuario') NOT NULL DEFAULT 'usuario',
+  estado               ENUM('activo','inactivo') NOT NULL DEFAULT 'activo',
+  intentos_fallidos    TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  bloqueado_hasta      DATETIME(6) NULL,
+  clave_actualizada_en DATETIME(6) NULL,
+  ultimo_acceso_en     DATETIME(6) NULL,
+  creado_en            DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)),
+  actualizado_en       DATETIME(6) NOT NULL DEFAULT (UTC_TIMESTAMP(6)),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_usuarios_correo (tenant_id, correo),
+  KEY ix_usuarios_tenant_nombre (tenant_id, nombre),
+  CONSTRAINT fk_usuarios_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
+  CONSTRAINT ck_usuarios_super_admin CHECK (rol <> 'super_admin' OR tenant_id = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

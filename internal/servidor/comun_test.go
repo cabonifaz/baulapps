@@ -31,7 +31,7 @@ func TestTextoNegocio(t *testing.T) {
 // Cada código que un SP o la aplicación pueden señalar debe tener su mensaje para el usuario.
 func TestTodosLosCodigosDeNegocioTienenMensaje(t *testing.T) {
 	patron := regexp.MustCompile(`(?:MESSAGE_TEXT = '|NuevoErrorNegocio\(")([A-Z_]+)`)
-	for _, carpeta := range []string{"../../db/migrations", "../marca", "../tenants"} {
+	for _, carpeta := range []string{"../../db/migrations", "../marca", "../tenants", "../acceso", "../usuarios", "."} {
 		entradas, err := os.ReadDir(carpeta)
 		if err != nil {
 			t.Fatal(err)

@@ -1,0 +1,16 @@
+{{define "contenido"}}
+<section class="acceso">
+  <h1>Verificación en dos pasos</h1>
+  <p>Abre tu aplicación autenticadora y escribe el código de 6 dígitos de {{.Tenant.Nombre}}.</p>
+
+  <form class="formulario" method="post" action="{{.Prefijo}}/ingresar/mfa">
+    <label for="codigo">Código</label>
+    <input id="codigo" name="codigo" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" autofocus>
+    <button class="boton" type="submit">Verificar</button>
+  </form>
+  <form method="post" action="{{.Prefijo}}/salir">
+    <button class="boton boton--secundario" type="submit">Cancelar</button>
+  </form>
+  <p class="nota">¿Perdiste tu teléfono? Pide a tu administrador que restablezca tu verificación en dos pasos.</p>
+</section>
+{{end}}

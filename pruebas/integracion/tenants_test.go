@@ -11,7 +11,6 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 
-	"github.com/cabonifaz/baulapps/internal/config"
 	"github.com/cabonifaz/baulapps/internal/servidor"
 	"github.com/cabonifaz/baulapps/internal/tenants"
 )
@@ -115,8 +114,8 @@ func TestServidorResuelveTenantsContraLaBase(t *testing.T) {
 	}{
 		{"salud", "baul.test", "/salud", 200, "ok", ""},
 		{"portada", "baul.test", "/", 200, "Baúl", "Acme"},
-		{"tenant por ruta", "baul.test", "/t/it-acme/", 200, "Acme Industrias", "Globex"},
-		{"tenant por subdominio", "it-globex.baul.test", "/", 200, "Globex Corp", "Acme"},
+		{"tenant por ruta", "baul.test", "/t/it-acme/ingresar", 200, "Acme Industrias", "Globex"},
+		{"tenant por subdominio", "it-globex.baul.test", "/ingresar", 200, "Globex Corp", "Acme"},
 		{"tenant inexistente", "baul.test", "/t/it-nadie/", 404, "no existe", ""},
 		{"tenant suspendido", "baul.test", "/t/it-cerrado/", 403, "No tienes permiso", "Cerrado SA"},
 		{"ruta desconocida de tenant", "baul.test", "/t/it-acme/nada", 404, "no existe", ""},
@@ -151,7 +150,8 @@ func TestServidorNoEnviaHSTSEnPruebasYSiEnProduccion(t *testing.T) {
 	if hsts := pedir(handlerDePrueba(t, "", &registro), "localhost", "/").Header().Get("Strict-Transport-Security"); hsts != "" {
 		t.Fatalf("HSTS inesperado en test: %q", hsts)
 	}
-	cfg := config.Config{Entorno: "prod", LimitePorSegundo: 1000, LimiteRafaga: 1000}
+	cfg := configDePrueba("")
+	cfg.Entorno = "prod"
 	srv, err := servidor.Nuevo(cfg, bdApp, slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatal(err)

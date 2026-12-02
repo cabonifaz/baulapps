@@ -2,6 +2,7 @@ package integracion
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/color"
 	"image/png"
@@ -15,12 +16,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/cabonifaz/baulapps/internal/acceso"
 	"github.com/cabonifaz/baulapps/internal/auditoria"
 	"github.com/cabonifaz/baulapps/internal/bd"
 	"github.com/cabonifaz/baulapps/internal/config"
 	"github.com/cabonifaz/baulapps/internal/middleware"
 	"github.com/cabonifaz/baulapps/internal/servidor"
 	"github.com/cabonifaz/baulapps/internal/tenants"
+	"github.com/cabonifaz/baulapps/internal/usuarios"
 )
 
 const hostDePrueba = "baul.test"
@@ -29,7 +32,8 @@ var actorDePrueba = auditoria.Actor{IP: "192.0.2.10", Solicitud: "prueba"}
 
 // tablasPorTenant son las tablas con datos de un tenant, en orden de borrado.
 var tablasPorTenant = []string{
-	"auditoria", "campos_personalizados", "tenant_imagenes", "tenant_marca",
+	"auditoria", "eventos_seguridad", "sesiones", "codigos_acceso", "usuario_mfa", "usuario_campos", "usuarios",
+	"campos_personalizados", "tenant_imagenes", "tenant_marca",
 	"tenant_preferencias", "tenant_seguridad",
 }
 
@@ -105,8 +109,7 @@ func autenticadorDePrueba(siguiente http.Handler) http.Handler {
 func handlerDePrueba(t *testing.T, dominioBase string, registro io.Writer) http.Handler {
 	t.Helper()
 	logger := slog.New(slog.NewJSONHandler(registro, nil))
-	cfg := config.Config{Entorno: "test", DominioBase: dominioBase, LimitePorSegundo: 1000, LimiteRafaga: 1000}
-	srv, err := servidor.Nuevo(cfg, bdApp, logger, servidor.ConAutenticador(autenticadorDePrueba))
+	srv, err := servidor.Nuevo(configDePrueba(dominioBase), bdApp, logger, servidor.ConAutenticador(autenticadorDePrueba))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,5 +187,124 @@ func exigirTexto(t *testing.T, w *httptest.ResponseRecorder, texto string) {
 	t.Helper()
 	if !strings.Contains(w.Body.String(), texto) {
 		t.Fatalf("la respuesta no contiene %q. Cuerpo: %.600s", texto, w.Body.String())
+	}
+}
+
+// llaveDePrueba es una llave maestra fija, solo para la base de pruebas.
+const llaveDePrueba = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+
+func configDePrueba(dominioBase string) config.Config {
+	return config.Config{Entorno: "test", DominioBase: dominioBase, LimitePorSegundo: 1000, LimiteRafaga: 1000,
+		LlaveMaestra: llaveDePrueba, LimiteAccesoPorMinuto: 6000}
+}
+
+// handlerConSesiones arma el servidor con el middleware de sesión real (cookies).
+func handlerConSesiones(t *testing.T, registro io.Writer) http.Handler {
+	t.Helper()
+	srv, err := servidor.Nuevo(configDePrueba(""), bdApp, slog.New(slog.NewJSONHandler(registro, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := srv.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return handler
+}
+
+// navegador conserva la cookie de sesión entre solicitudes, como un navegador real.
+type navegador struct {
+	t       *testing.T
+	handler http.Handler
+	cookie  *http.Cookie
+}
+
+func (n *navegador) pedir(metodo, ruta string, formulario url.Values) *httptest.ResponseRecorder {
+	n.t.Helper()
+	r := httptest.NewRequest(metodo, ruta, strings.NewReader(formulario.Encode()))
+	r.Host = hostDePrueba
+	if metodo == http.MethodPost {
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
+	if n.cookie != nil {
+		r.AddCookie(n.cookie)
+	}
+	w := httptest.NewRecorder()
+	n.handler.ServeHTTP(w, r)
+	for _, c := range w.Result().Cookies() {
+		if c.Name != "baul_sesion" {
+			continue
+		}
+		if c.MaxAge < 0 {
+			n.cookie = nil
+		} else {
+			n.cookie = c
+		}
+	}
+	return w
+}
+
+func (n *navegador) ver(ruta string) *httptest.ResponseRecorder {
+	return n.pedir(http.MethodGet, ruta, nil)
+}
+
+func (n *navegador) publicar(ruta string, formulario url.Values) *httptest.ResponseRecorder {
+	return n.pedir(http.MethodPost, ruta, formulario)
+}
+
+// ingresar inicia sesión y falla el test si no redirige a destino.
+func (n *navegador) ingresar(base, correo, clave, destino string) {
+	n.t.Helper()
+	w := n.publicar(base+"/ingresar", url.Values{"correo": {correo}, "clave": {clave}})
+	exigirRedireccion(n.t, w, destino)
+}
+
+func exigirRedireccion(t *testing.T, w *httptest.ResponseRecorder, destino string) {
+	t.Helper()
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != destino {
+		t.Fatalf("se esperaba redirección a %s; estado %d, destino %q. Cuerpo: %.300s",
+			destino, w.Code, w.Header().Get("Location"), w.Body.String())
+	}
+}
+
+const claveDePrueba = "Clave-Segura-2026"
+
+// crearUsuario da de alta un usuario con los SP reales. Si clave no es "", le define
+// la contraseña canjeando un código de acceso, igual que lo haría la persona.
+func crearUsuario(t *testing.T, tenantID int64, correo, rol, clave string) int64 {
+	t.Helper()
+	ctx, cancelar := contexto()
+	defer cancelar()
+	id, err := usuarios.NuevoRepositorio(bdApp).Crear(ctx, tenantID, actorDePrueba,
+		usuarios.Usuario{Correo: correo, Nombre: "Persona " + correo, Rol: rol})
+	if err != nil {
+		t.Fatalf("crear usuario %s: %v", correo, err)
+	}
+	if clave != "" {
+		definirClaveCon(ctx, t, tenantID, id, correo, clave)
+	}
+	return id
+}
+
+func definirClave(t *testing.T, tenantID, usuarioID int64, correo, clave string) {
+	t.Helper()
+	ctx, cancelar := contexto()
+	defer cancelar()
+	definirClaveCon(ctx, t, tenantID, usuarioID, correo, clave)
+}
+
+func definirClaveCon(ctx context.Context, t *testing.T, tenantID, usuarioID int64, correo, clave string) {
+	t.Helper()
+	repositorio := acceso.NuevoRepositorio(bdApp)
+	codigo, codigoHash := acceso.NuevoCodigo()
+	if err := repositorio.CrearCodigo(ctx, tenantID, actorDePrueba, usuarioID, codigoHash); err != nil {
+		t.Fatalf("crear código de %s: %v", correo, err)
+	}
+	hash, err := acceso.HashClave(clave)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := repositorio.ConsumirCodigo(ctx, tenantID, actorDePrueba, correo, acceso.HashCodigo(codigo), hash); err != nil {
+		t.Fatalf("definir clave de %s: %v", correo, err)
 	}
 }

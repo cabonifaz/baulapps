@@ -19,6 +19,9 @@ const (
 // IDPlataforma es el tenant reservado donde viven los super administradores.
 const IDPlataforma int64 = 1
 
+// CodigoPlataforma es el código público de ese tenant.
+const CodigoPlataforma = "plataforma"
+
 // ErrNoEncontrado indica que no existe el tenant pedido.
 var ErrNoEncontrado = errors.New("tenant no encontrado")
 

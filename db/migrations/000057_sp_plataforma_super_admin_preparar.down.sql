@@ -1,0 +1,1 @@
+DROP PROCEDURE IF EXISTS sp_plataforma_super_admin_preparar;

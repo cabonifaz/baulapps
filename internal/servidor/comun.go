@@ -27,10 +27,18 @@ var avisos = map[string]string{
 	"descartado": "El borrador se descartó.",
 	"imagen":     "La imagen se guardó en el borrador.",
 	"sin-imagen": "La imagen se quitó del borrador.",
+
+	"salio":            "Cerraste tu sesión.",
+	"clave-definida":   "Tu contraseña quedó definida. Ya puedes ingresar.",
+	"clave-cambiada":   "Tu contraseña se cambió. Las demás sesiones abiertas se cerraron.",
+	"mfa-activo":       "La verificación en dos pasos quedó activa.",
+	"mfa-restablecido": "Se quitó la verificación en dos pasos del usuario y se cerraron sus sesiones.",
+	"usuario-creado":   "El usuario se creó. Genera su código de acceso para que defina su contraseña.",
 }
 
 // mensajesNegocio traduce los códigos de los stored procedures a texto para el usuario.
-var mensajesNegocio = map[string]string{
+// Son textos de pantalla, no credenciales.
+var mensajesNegocio = map[string]string{ // #nosec G101
 	"NO_AUTORIZADO":                "No tienes permiso para hacer esta operación.",
 	"TENANT_NO_ENCONTRADO":         "El tenant no existe.",
 	"TENANT_CODIGO_INVALIDO":       "El código solo admite minúsculas, números y guiones (de 1 a 32 caracteres), sin guion al inicio ni al final.",
@@ -67,6 +75,34 @@ var mensajesNegocio = map[string]string{
 	"CAMPO_ORDEN_INVALIDO":         "El orden debe estar entre 0 y 1000.",
 	"CAMPO_OPCIONES_INVALIDAS":     "Un campo de tipo lista necesita entre 1 y 50 opciones, de hasta 80 caracteres cada una.",
 	"CAMPO_LIMITE_ALCANZADO":       "Se alcanzó el máximo de 30 campos personalizados.",
+
+	"USUARIO_NO_ENCONTRADO":           "El usuario no existe o está inactivo.",
+	"USUARIO_CORREO_INVALIDO":         "Escribe un correo válido, por ejemplo nombre@empresa.com.",
+	"USUARIO_CORREO_DUPLICADO":        "Ya existe un usuario con ese correo.",
+	"USUARIO_NOMBRE_INVALIDO":         "El nombre debe tener entre 2 y 120 caracteres.",
+	"USUARIO_ROL_INVALIDO":            "El rol indicado no es válido.",
+	"USUARIO_ESTADO_INVALIDO":         "El estado indicado no es válido.",
+	"USUARIO_CAMPOS_INVALIDOS":        "No se pudieron leer los campos personalizados.",
+	"USUARIO_CAMPO_OBLIGATORIO":       "Completa todos los campos obligatorios.",
+	"USUARIO_CAMPO_INVALIDO":          "Revisa los campos personalizados: hay un valor con formato incorrecto.",
+	"USUARIO_NO_PUEDE_DEGRADARSE":     "No puedes cambiar tu propio rol ni desactivarte. Pídeselo a otro administrador.",
+	"USUARIO_ULTIMO_ADMINISTRADOR":    "Debe quedar al menos un administrador activo.",
+	"SUPER_ADMIN_YA_EXISTE":           "Ya existe un super administrador. Los demás se crean desde la pantalla Usuarios.",
+	"CODIGO_ACCESO_INVALIDO":          "El código de acceso no es válido.",
+	"CODIGO_ACCESO_VIGENCIA_INVALIDA": "La vigencia del código no es válida.",
+	"CLAVE_HASH_INVALIDO":             "No se pudo guardar la contraseña. Vuelve a intentarlo.",
+	"CLAVE_NO_COINCIDE":               "Las dos contraseñas no coinciden.",
+	"CLAVE_MUY_CORTA":                 "La contraseña es más corta que el mínimo exigido.",
+	"CLAVE_MUY_LARGA":                 "La contraseña no puede superar los 128 caracteres.",
+	"CLAVE_SIN_MAYUSCULA":             "La contraseña debe incluir al menos una mayúscula.",
+	"CLAVE_SIN_NUMERO":                "La contraseña debe incluir al menos un número.",
+	"CLAVE_SIN_SIMBOLO":               "La contraseña debe incluir al menos un símbolo.",
+	"SESION_INVALIDA":                 "Tu sesión ya no es válida. Vuelve a ingresar.",
+	"LOGIN_NO_PERMITIDO":              "Correo o contraseña incorrectos.",
+	"MFA_NO_CONFIGURADO":              "La verificación en dos pasos no está configurada.",
+	"MFA_SECRETO_INVALIDO":            "No se pudo preparar la verificación en dos pasos. Vuelve a intentarlo.",
+	"MFA_YA_ACTIVO":                   "La verificación en dos pasos ya está activa. Para cambiarla, pide a un administrador que la restablezca.",
+	"MFA_CODIGO_REUTILIZADO":          "Ese código ya se usó. Espera el siguiente.",
 }
 
 const mensajeNegocioGenerico = "No se pudo completar la operación. Revisa los datos."
@@ -182,3 +218,5 @@ func nuevaPaginacion(pagina, total int) paginacion {
 	}
 	return p
 }
+
+func formatoID(id int64) string { return strconv.FormatInt(id, 10) }

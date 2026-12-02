@@ -23,8 +23,10 @@ type Config struct {
 	NivelLog          slog.Level
 	LimitePorSegundo  float64
 	LimiteRafaga      int
-	// AccesoLocal activa la sesión simulada de desarrollo. Solo válido con Entorno "local".
-	AccesoLocal bool
+	// LlaveMaestra (base64, 32 bytes) cifra los secretos guardados en la base de datos.
+	LlaveMaestra string
+	// LimiteAccesoPorMinuto acota por IP los intentos de login, MFA y recuperación.
+	LimiteAccesoPorMinuto int
 }
 
 // Cargar lee las variables de entorno. Si BAUL_ARCHIVO_ENV apunta a un archivo
@@ -42,22 +44,20 @@ func Cargar() (Config, error) {
 		DSN:          os.Getenv("DB_DSN"),
 		DSNMigracion: os.Getenv("DB_DSN_MIGRACION"),
 		DominioBase:  strings.ToLower(strings.Trim(os.Getenv("BAUL_DOMINIO_BASE"), ". ")),
-		AccesoLocal:  os.Getenv("BAUL_ACCESO_LOCAL") == "1",
-	}
-	if cfg.AccesoLocal && cfg.Entorno != "local" {
-		return Config{}, errors.New("BAUL_ACCESO_LOCAL solo se permite con BAUL_ENTORNO=local")
+		LlaveMaestra: strings.TrimSpace(os.Getenv("BAUL_LLAVE_MAESTRA")),
 	}
 
-	var errProxies, errNivel, errTasa, errRafaga error
+	var errProxies, errNivel, errTasa, errRafaga, errAcceso error
 	cfg.ProxiesConfiables, errProxies = entero("BAUL_PROXIES_CONFIABLES", 0, 0, 5)
 	cfg.NivelLog, errNivel = nivelLog(texto("BAUL_LOG_NIVEL", "info"))
 	cfg.LimitePorSegundo, errTasa = decimal("BAUL_LIMITE_POR_SEGUNDO", 20, 0.1, 1000)
 	cfg.LimiteRafaga, errRafaga = entero("BAUL_LIMITE_RAFAGA", 40, 1, 10000)
+	cfg.LimiteAccesoPorMinuto, errAcceso = entero("BAUL_LIMITE_ACCESO_POR_MINUTO", 20, 1, 10000)
 
 	if _, err := strconv.ParseUint(cfg.Puerto, 10, 16); err != nil {
 		return Config{}, fmt.Errorf("PORT inválido: %q", cfg.Puerto)
 	}
-	return cfg, errors.Join(errProxies, errNivel, errTasa, errRafaga)
+	return cfg, errors.Join(errProxies, errNivel, errTasa, errRafaga, errAcceso)
 }
 
 // EsProduccion indica si el proceso atiende tráfico real detrás de HTTPS.

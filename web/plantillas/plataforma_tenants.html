@@ -21,6 +21,7 @@
       <td>{{fecha .Creado}}</td>
       <td>
         {{if ne .ID 1}}
+        <a class="boton boton--secundario" href="{{$.Prefijo}}/plataforma/tenants/{{.ID}}/administrador">Crear administrador</a>
         <form method="post" action="{{$.Prefijo}}/plataforma/tenants/{{.ID}}/estado">
           {{if .Activo}}
           <input type="hidden" name="estado" value="suspendido">

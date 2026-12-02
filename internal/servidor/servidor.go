@@ -13,11 +13,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cabonifaz/baulapps/internal/acceso"
 	"github.com/cabonifaz/baulapps/internal/auditoria"
+	"github.com/cabonifaz/baulapps/internal/cifrado"
 	"github.com/cabonifaz/baulapps/internal/config"
 	"github.com/cabonifaz/baulapps/internal/marca"
 	"github.com/cabonifaz/baulapps/internal/middleware"
 	"github.com/cabonifaz/baulapps/internal/tenants"
+	"github.com/cabonifaz/baulapps/internal/usuarios"
 	"github.com/cabonifaz/baulapps/internal/vistas"
 	"github.com/cabonifaz/baulapps/web"
 )
@@ -43,8 +46,12 @@ type Servidor struct {
 	marcas     *marca.Repositorio
 	cacheMarca *marca.Cache
 	auditoria  *auditoria.Repositorio
+	acceso     *acceso.Repositorio
+	usuarios   *usuarios.Repositorio
+	caja       *cifrado.Caja
 
-	autenticar func(http.Handler) http.Handler
+	autenticar   func(http.Handler) http.Handler
+	limiteAcceso *middleware.Limitador
 }
 
 // Opcion ajusta el servidor al construirlo.
@@ -59,6 +66,10 @@ func ConAutenticador(autenticar func(http.Handler) http.Handler) Opcion {
 
 // Nuevo construye el servidor y analiza las plantillas.
 func Nuevo(cfg config.Config, db *sql.DB, logger *slog.Logger, opciones ...Opcion) (*Servidor, error) {
+	caja, err := cifrado.Nueva(cfg.LlaveMaestra)
+	if err != nil {
+		return nil, fmt.Errorf("BAUL_LLAVE_MAESTRA: %w", err)
+	}
 	repoTenants := tenants.NuevoRepositorio(db)
 	repoMarca := marca.NuevoRepositorio(db)
 	s := &Servidor{
@@ -70,12 +81,13 @@ func Nuevo(cfg config.Config, db *sql.DB, logger *slog.Logger, opciones ...Opcio
 		marcas:     repoMarca,
 		cacheMarca: marca.NuevaCache(repoMarca, vigenciaCacheMarca),
 		auditoria:  auditoria.NuevoRepositorio(db),
-		autenticar: func(siguiente http.Handler) http.Handler { return siguiente },
+		acceso:     acceso.NuevoRepositorio(db),
+		usuarios:   usuarios.NuevoRepositorio(db),
+		caja:       caja,
 	}
-	if cfg.AccesoLocal {
-		logger.Warn("ACCESO LOCAL ACTIVO: sesión de administrador simulada, sin login")
-		s.autenticar = accesoLocal
-	}
+	s.autenticar = s.autenticarSesion
+	intentos := max(cfg.LimiteAccesoPorMinuto, 1)
+	s.limiteAcceso = middleware.NuevoLimitador(float64(intentos)/60, intentos)
 	for _, opcion := range opciones {
 		opcion(s)
 	}
@@ -133,50 +145,6 @@ func (s *Servidor) rutasPlataforma() (http.Handler, error) {
 	return mux, nil
 }
 
-// rutasTenant registra las rutas que viven dentro de un tenant. Cada ruta protegida
-// declara aquí mismo qué roles pueden usarla.
-func (s *Servidor) rutasTenant() http.Handler {
-	mux := http.NewServeMux()
-	admin := middleware.ExigirRol(s.vistas, s.logger, middleware.RolAdminTenant, middleware.RolSuperAdmin)
-	super := middleware.ExigirRol(s.vistas, s.logger, middleware.RolSuperAdmin)
-	protegida := func(patron string, guardia func(http.Handler) http.Handler, handler http.HandlerFunc) {
-		mux.Handle(patron, guardia(handler))
-	}
-
-	mux.HandleFunc("GET /{$}", s.inicioTenant)
-	mux.HandleFunc("GET /tema.css", s.temaPublicado)
-	mux.HandleFunc("GET /marca/{tipo}", s.imagenPublicada)
-
-	protegida("GET /plataforma/tenants", super, s.verTenants)
-	protegida("POST /plataforma/tenants", super, s.crearTenant)
-	protegida("POST /plataforma/tenants/{id}/estado", super, s.cambiarEstadoTenant)
-
-	protegida("GET /configuracion/identidad", admin, s.verIdentidad)
-	protegida("POST /configuracion/identidad", admin, s.guardarIdentidad)
-	protegida("GET /configuracion/preferencias", admin, s.verPreferencias)
-	protegida("POST /configuracion/preferencias", admin, s.guardarPreferencias)
-	protegida("GET /configuracion/seguridad", admin, s.verSeguridad)
-	protegida("POST /configuracion/seguridad", admin, s.guardarSeguridad)
-	protegida("GET /configuracion/campos", admin, s.verCampos)
-	protegida("POST /configuracion/campos", admin, s.crearCampo)
-	protegida("POST /configuracion/campos/{id}", admin, s.guardarCampo)
-	protegida("POST /configuracion/campos/{id}/eliminar", admin, s.eliminarCampo)
-	protegida("GET /configuracion/auditoria", admin, s.verAuditoria)
-
-	protegida("GET /configuracion/marca", admin, s.verMarca)
-	protegida("POST /configuracion/marca", admin, s.guardarBorradorMarca)
-	protegida("POST /configuracion/marca/publicar", admin, s.publicarMarca)
-	protegida("POST /configuracion/marca/descartar", admin, s.descartarBorradorMarca)
-	protegida("POST /configuracion/marca/imagenes/{tipo}", admin, s.subirImagenMarca)
-	protegida("POST /configuracion/marca/imagenes/{tipo}/quitar", admin, s.quitarImagenMarca)
-	protegida("GET /configuracion/marca/vista-previa", admin, s.vistaPreviaMarca)
-	protegida("GET /configuracion/marca/borrador/tema.css", admin, s.temaBorrador)
-	protegida("GET /configuracion/marca/borrador/{tipo}", admin, s.imagenBorrador)
-
-	mux.HandleFunc("/", s.noEncontrado)
-	return mux
-}
-
 func (s *Servidor) salud(w http.ResponseWriter, r *http.Request) {
 	ctx, cancelar := context.WithTimeout(r.Context(), esperaChequeoDeSalud)
 	defer cancelar()
@@ -208,7 +176,7 @@ func (s *Servidor) portada(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servidor) inicioTenant(w http.ResponseWriter, r *http.Request) {
-	s.vistas.Mostrar(w, r, http.StatusOK, "inicio_tenant", vistas.Pagina{Titulo: "Inicio"})
+	s.vistas.Mostrar(w, r, http.StatusOK, "inicio_tenant", vistas.Pagina{Titulo: "Inicio", Aviso: aviso(r)})
 }
 
 func (s *Servidor) noEncontrado(w http.ResponseWriter, r *http.Request) {
@@ -250,9 +218,10 @@ func (s *Servidor) Ejecutar(ctx context.Context) error {
 	return nil
 }
 
-// direccionDeEscucha limita el servidor a esta máquina cuando el acceso local está activo.
+// direccionDeEscucha limita el servidor a esta máquina en desarrollo local, donde no hay
+// HTTPS y la cookie de sesión viaja sin el atributo Secure.
 func (s *Servidor) direccionDeEscucha() string {
-	if s.cfg.AccesoLocal {
+	if s.cfg.Entorno == "local" {
 		return "127.0.0.1"
 	}
 	return ""

@@ -13,7 +13,7 @@ Las reglas del proyecto están en [CLAUDE.md](CLAUDE.md).
 |---|---|---|
 | 1 | Base: estructura, configuración, MySQL, migraciones, middleware, CI, Docker | Hecha |
 | 2 | Tenants y configuración (identidad, marca, preferencias, seguridad, campos, auditoría) | Hecha |
-| 3 | Usuarios y login | Pendiente |
+| 3 | Usuarios y login (alta de usuarios, contraseña, MFA TOTP, bloqueo, recuperación, sesiones en MySQL) | Hecha |
 | 4 | Proveedor SSO (OIDC) | Pendiente |
 | 5 | Registro de apps | Pendiente |
 | 6 | El Baúl | Pendiente |
@@ -26,7 +26,8 @@ Las reglas del proyecto están en [CLAUDE.md](CLAUDE.md).
 
 ## Desarrollo local
 
-1. Copia `.env.example` como `.env.staging` y completa `DB_DSN` y `DB_DSN_MIGRACION`.
+1. Copia `.env.example` como `.env.staging` y completa `DB_DSN`, `DB_DSN_MIGRACION` y `BAUL_LLAVE_MAESTRA`
+   (`openssl rand -base64 32`).
 2. Aplica las migraciones:
 
    ```bash
@@ -39,7 +40,14 @@ Las reglas del proyecto están en [CLAUDE.md](CLAUDE.md).
    BAUL_ARCHIVO_ENV=.env.staging go run ./cmd/baul servir
    ```
 
-4. Abre <http://localhost:8080/t/plataforma/>.
+4. La primera vez, crea el super administrador y define su contraseña con el código que imprime
+   (ver [la guía](docs/guias/operacion/crear-el-primer-super-administrador.md)):
+
+   ```bash
+   BAUL_ARCHIVO_ENV=.env.staging BAUL_ADMIN_CORREO=tu@correo.com BAUL_ADMIN_NOMBRE="Tu Nombre" go run ./cmd/baul crear-superadmin
+   ```
+
+5. Abre <http://localhost:8080/t/plataforma/> e ingresa.
 
 En PowerShell: `$env:BAUL_ARCHIVO_ENV = ".env.staging"; go run ./cmd/baul servir`.
 

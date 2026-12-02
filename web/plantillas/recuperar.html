@@ -1,0 +1,19 @@
+{{define "contenido"}}
+<section class="acceso">
+  <h1>Definir contraseña</h1>
+  <p>Usa el código de acceso que te entregó tu administrador. Sirve una sola vez.</p>
+
+  <form class="formulario" method="post" action="{{.Prefijo}}/recuperar">
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" value="{{.Datos.Correo}}" required maxlength="254" autocomplete="username">
+
+    <label for="codigo">Código de acceso</label>
+    <input id="codigo" name="codigo" required maxlength="40" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
+
+    {{template "clave_nueva" .Datos.Politica}}
+
+    <button class="boton" type="submit">Guardar contraseña</button>
+  </form>
+  <p class="nota"><a href="{{.Prefijo}}/ingresar">Volver a Ingresar</a></p>
+</section>
+{{end}}

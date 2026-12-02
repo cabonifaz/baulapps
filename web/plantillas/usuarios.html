@@ -1,0 +1,40 @@
+{{define "contenido"}}
+<h1>Usuarios</h1>
+
+<form class="buscador" method="get" action="{{.Prefijo}}/usuarios">
+  <label for="buscar">Buscar</label>
+  <input id="buscar" name="buscar" type="search" value="{{.Datos.Busqueda}}" maxlength="120">
+  <button class="boton boton--secundario" type="submit">Buscar</button>
+</form>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acceso</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Lista}}
+    <tr>
+      <td><a href="{{$.Prefijo}}/usuarios/{{.ID}}">{{.Nombre}}</a></td>
+      <td>{{.Correo}}</td>
+      <td>{{template "nombre_rol" .Rol}}</td>
+      <td><span class="estado estado--{{.Estado}}">{{if .Activo}}Activo{{else}}Inactivo{{end}}</span></td>
+      <td>{{if .Bloqueado}}Bloqueado temporalmente{{else if not .TieneClave}}Sin contraseña{{else if .MFAActivo}}Contraseña y MFA{{else}}Contraseña{{end}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="5">No hay usuarios que mostrar.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{template "paginacion" .Datos}}
+
+<h2>Crear usuario</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/usuarios">
+  <label for="correo">Correo</label>
+  <input id="correo" name="correo" type="email" value="{{.Datos.Nuevo.Usuario.Correo}}" required maxlength="254" autocomplete="off">
+  <p class="nota">Con este correo ingresará. No se puede cambiar después.</p>
+
+  {{template "datos_usuario" .Datos.Nuevo}}
+
+  <button class="boton" type="submit">Crear usuario</button>
+</form>
+{{end}}

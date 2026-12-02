@@ -65,6 +65,12 @@ Un administrador nunca puede ver ni cambiar la configuración de otro tenant.
 - **Qué muestra:** quién cambió qué y cuándo, del cambio más reciente al más antiguo.
 - **Botones:** **Ver** (abre el detalle de un cambio), **Anterior** y **Siguiente**.
 
+### Eventos de seguridad
+
+- **Cómo llegar:** Configuración → Eventos de seguridad
+- **Qué muestra:** ingresos, intentos fallidos, bloqueos, verificación en dos pasos y cambios de rol, del más reciente al más antiguo.
+- **Botones:** **Anterior** y **Siguiente**.
+
 ## Reglas
 
 ### Identidad
@@ -123,6 +129,12 @@ Estas reglas se aplicarán al inicio de sesión cuando esa función esté dispon
 - La auditoría no se puede editar ni borrar desde la aplicación.
 - Las fechas se muestran en hora universal (UTC).
 
+### Eventos de seguridad
+
+- Se registran solos; no se pueden editar ni borrar desde la aplicación.
+- Nunca incluyen contraseñas ni códigos.
+- Cada organización ve solo sus propios eventos.
+
 ## Guías paso a paso
 
 - [Editar la identidad del tenant](../guias/configuracion/editar-la-identidad.md)
@@ -133,6 +145,7 @@ Estas reglas se aplicarán al inicio de sesión cuando esa función esté dispon
 - [Definir la política de seguridad](../guias/configuracion/definir-la-politica-de-seguridad.md)
 - [Administrar campos personalizados](../guias/configuracion/administrar-campos-personalizados.md)
 - [Revisar la auditoría](../guias/configuracion/revisar-la-auditoria.md)
+- [Revisar los eventos de seguridad](../guias/configuracion/revisar-los-eventos-de-seguridad.md)
 
 ## Preguntas frecuentes
 

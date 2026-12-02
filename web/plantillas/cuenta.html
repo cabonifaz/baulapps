@@ -1,0 +1,18 @@
+{{define "contenido"}}
+<h1>Mi cuenta</h1>
+<p>{{.Identidad.Nombre}} · {{.Datos.Correo}}</p>
+
+<h2>Verificación en dos pasos</h2>
+<p>{{if .Datos.MFAActivo}}Está activa.{{else}}No está activa.{{end}}
+  <a href="{{.Prefijo}}/cuenta/mfa">{{if .Datos.MFAActivo}}Ver detalle{{else}}Configurar{{end}}</a></p>
+
+<h2>Cambiar contraseña</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/cuenta/clave">
+  <label for="actual">Contraseña actual</label>
+  <input id="actual" name="actual" type="password" required maxlength="128" autocomplete="current-password">
+
+  {{template "clave_nueva" .Datos.Politica}}
+
+  <button class="boton" type="submit">Cambiar contraseña</button>
+</form>
+{{end}}

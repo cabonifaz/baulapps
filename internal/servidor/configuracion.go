@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/cabonifaz/baulapps/internal/acceso"
+
 	"github.com/cabonifaz/baulapps/internal/auditoria"
 	"github.com/cabonifaz/baulapps/internal/tenants"
 	"github.com/cabonifaz/baulapps/internal/vistas"
@@ -223,5 +225,24 @@ func (s *Servidor) verAuditoria(w http.ResponseWriter, r *http.Request) {
 	s.vistas.Mostrar(w, r, http.StatusOK, "config_auditoria", vistas.Pagina{
 		Titulo: "Auditoría", Seccion: "auditoria",
 		Datos: datosAuditoria{Lista: lista, Paginacion: nuevaPaginacion(pagina, total)},
+	})
+}
+
+type datosEventos struct {
+	Lista      []acceso.Evento
+	Paginacion paginacion
+	Busqueda   string // sin buscador; lo usa la plantilla de paginación
+}
+
+func (s *Servidor) verEventos(w http.ResponseWriter, r *http.Request) {
+	pagina := numeroDePagina(r)
+	lista, total, err := s.acceso.Eventos(r.Context(), tenantID(r), pagina, tamanoPagina)
+	if err != nil {
+		s.errorInterno(w, r, err)
+		return
+	}
+	s.vistas.Mostrar(w, r, http.StatusOK, "config_eventos", vistas.Pagina{
+		Titulo: "Eventos de seguridad", Seccion: "eventos",
+		Datos: datosEventos{Lista: lista, Paginacion: nuevaPaginacion(pagina, total)},
 	})
 }

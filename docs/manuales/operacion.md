@@ -13,7 +13,7 @@ migraciones y revisión del estado del servicio.
 
 ## Piezas del sistema
 
-- **Monolito:** un solo programa (`baul`) que atiende las pantallas y, más adelante, el inicio de sesión único.
+- **Monolito:** un solo programa (`baul`) que atiende las pantallas, el inicio de sesión y, más adelante, el inicio de sesión único para otras apps.
 - **MySQL:** una base por ambiente (`baul_staging`, `baul_preprod`, `baul_prod`). Cada base tiene un
   usuario para migraciones y otro, más limitado, para el programa.
 
@@ -24,6 +24,7 @@ migraciones y revisión del estado del servicio.
 | `baul migrar` | Aplica los cambios pendientes de base de datos |
 | `baul servir` | Inicia el servidor web |
 | `baul arrancar` | Aplica los cambios pendientes y luego inicia el servidor (lo usa el despliegue) |
+| `baul crear-superadmin` | Crea el primer super administrador y muestra su código de acceso |
 
 ## Direcciones útiles
 
@@ -43,11 +44,18 @@ migraciones y revisión del estado del servicio.
   registros del servidor (campo `id`).
 - Cada dirección IP tiene un límite de solicitudes por segundo. Al superarlo aparece
   "Demasiadas solicitudes".
+- Los intentos de ingreso tienen un límite propio y más estricto por dirección IP (`BAUL_LIMITE_ACCESO_POR_MINUTO`).
+- `BAUL_LLAVE_MAESTRA` cifra los secretos guardados en la base (la verificación en dos pasos). Es
+  obligatoria, distinta en cada ambiente y vive solo en las variables del ambiente. Si se pierde o se
+  cambia, todos los usuarios deben volver a configurar su verificación en dos pasos.
+- Las sesiones se guardan en MySQL; reiniciar el programa no cierra la sesión de nadie.
+- Con `BAUL_ENTORNO=local` el programa solo atiende en esta máquina (`127.0.0.1`).
 
 ## Guías paso a paso
 
 - [Desplegar en Railway](../guias/operacion/desplegar-en-railway.md)
 - [Aplicar migraciones](../guias/operacion/aplicar-migraciones.md)
+- [Crear el primer super administrador](../guias/operacion/crear-el-primer-super-administrador.md)
 
 ## Preguntas frecuentes
 

@@ -16,10 +16,17 @@
       {{with .RutaImagen "logo"}}<img class="cabecera__logo" src="{{.}}" alt="">{{end}}
       <span>{{if .Tenant}}{{.Tenant.Nombre}}{{else}}Baúl{{end}}</span>
     </a>
-    {{if .Identidad}}<span class="cabecera__usuario">{{.Identidad.Nombre}}</span>{{end}}
+    {{if .Identidad}}
+    <div class="cabecera__usuario">
+      <a href="{{.Prefijo}}/cuenta">{{.Identidad.Nombre}}</a>
+      <form method="post" action="{{.Prefijo}}/salir"><button class="boton boton--secundario" type="submit">Salir</button></form>
+    </div>
+    {{end}}
   </header>
   {{if .Identidad}}{{if .Identidad.AdministraTenant}}
-  <nav class="menu" aria-label="Configuración">
+  <nav class="menu" aria-label="Administración">
+    <span class="menu__grupo">Administración</span>
+    <a class="menu__enlace{{if eq .Seccion "usuarios"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/usuarios">Usuarios</a>
     {{if .Identidad.EsSuperAdmin}}
     <span class="menu__grupo">Plataforma</span>
     <a class="menu__enlace{{if eq .Seccion "tenants"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/plataforma/tenants">Tenants</a>
@@ -31,6 +38,7 @@
     <a class="menu__enlace{{if eq .Seccion "seguridad"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/seguridad">Seguridad</a>
     <a class="menu__enlace{{if eq .Seccion "campos"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/campos">Campos personalizados</a>
     <a class="menu__enlace{{if eq .Seccion "auditoria"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/auditoria">Auditoría</a>
+    <a class="menu__enlace{{if eq .Seccion "eventos"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/eventos">Eventos de seguridad</a>
   </nav>
   {{end}}{{end}}
   <main class="contenido">
@@ -47,4 +55,41 @@
   <span class="nota">Página {{.Paginacion.Pagina}} · {{.Paginacion.Total}} en total</span>
   {{if .Paginacion.Siguiente}}<a class="boton boton--secundario" href="?pagina={{.Paginacion.Siguiente}}{{with .Busqueda}}&amp;buscar={{.}}{{end}}">Siguiente</a>{{end}}
 </nav>
+{{end}}
+
+{{define "nombre_rol"}}{{if eq . "super_admin"}}Super administrador{{else if eq . "admin_tenant"}}Administrador{{else}}Usuario{{end}}{{end}}
+
+{{define "clave_nueva"}}
+<label for="clave">Contraseña nueva</label>
+<input id="clave" name="clave" type="password" required minlength="{{.ClaveLongitudMinima}}" maxlength="128" autocomplete="new-password">
+<p class="nota">Mínimo {{.ClaveLongitudMinima}} caracteres{{if .ClaveRequiereMayuscula}}, una mayúscula{{end}}{{if .ClaveRequiereNumero}}, un número{{end}}{{if .ClaveRequiereSimbolo}}, un símbolo{{end}}.</p>
+
+<label for="confirmar">Repite la contraseña nueva</label>
+<input id="confirmar" name="confirmar" type="password" required maxlength="128" autocomplete="new-password">
+{{end}}
+
+{{define "datos_usuario"}}
+<label for="nombre">Nombre</label>
+<input id="nombre" name="nombre" value="{{.Usuario.Nombre}}" required minlength="2" maxlength="120">
+
+<label for="rol">Rol</label>
+<select id="rol" name="rol">
+  <option value="usuario"{{if eq .Usuario.Rol "usuario"}} selected{{end}}>Usuario</option>
+  <option value="admin_tenant"{{if eq .Usuario.Rol "admin_tenant"}} selected{{end}}>Administrador</option>
+  {{if .PuedeCrearSuper}}<option value="super_admin"{{if eq .Usuario.Rol "super_admin"}} selected{{end}}>Super administrador</option>{{end}}
+</select>
+
+{{range .Campos}}
+<label for="campo_{{.Clave}}">{{.Etiqueta}}{{if not .Obligatorio}} (opcional){{end}}</label>
+{{if eq .Tipo "lista"}}
+<select id="campo_{{.Clave}}" name="campo_{{.Clave}}"{{if .Obligatorio}} required{{end}}>
+  <option value="">Elige una opción</option>
+  {{$actual := index $.Usuario.Campos .Clave}}
+  {{range .Opciones}}<option value="{{.}}"{{if eq . $actual}} selected{{end}}>{{.}}</option>{{end}}
+</select>
+{{else}}
+<input id="campo_{{.Clave}}" name="campo_{{.Clave}}" value="{{index $.Usuario.Campos .Clave}}" maxlength="500"
+  type="{{if eq .Tipo "numero"}}number{{else if eq .Tipo "fecha"}}date{{else}}text{{end}}"{{if eq .Tipo "numero"}} step="any"{{end}}{{if .Obligatorio}} required{{end}}>
+{{end}}
+{{end}}
 {{end}}

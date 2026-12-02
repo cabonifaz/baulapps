@@ -95,13 +95,16 @@ Las credenciales viven en `.env.<amb>` (no versionados) y en las variables de Ra
 ## Estructura
 
 ```
-cmd/baul/            subcomandos servir | migrar | arrancar
+cmd/baul/            subcomandos servir | migrar | arrancar | crear-superadmin
 internal/config/     variables de entorno
 internal/bd/         pool MySQL y migraciones
 internal/middleware/ registro, cabeceras, rate limit, resolución de tenant
 internal/tenants/    tenants: resolución, alta, identidad, preferencias, seguridad, campos
 internal/marca/      colores y contraste WCAG, imágenes, tema CSS, caché de marca
 internal/auditoria/  actor de cada cambio y consulta de la bitácora
+internal/acceso/     contraseñas argon2id, códigos de acceso, sesiones, TOTP y eventos de seguridad
+internal/usuarios/   alta, edición y consulta de usuarios por tenant
+internal/cifrado/    AES-256-GCM con la llave maestra (secretos guardados en la base)
 internal/vistas/     render con html/template
 internal/servidor/   rutas, handlers de todas las pantallas y ciclo de vida HTTP
 db/migrations/       tablas y SP versionados (incrustados en el binario)
@@ -136,4 +139,22 @@ pruebas/integracion/ tests contra MySQL
   Las imágenes se validan por bytes mágicos y se re-codifican a PNG (`marca.ProcesarImagen`).
 - El servidor MySQL corta conexiones inactivas a los 60 s (`wait_timeout`); el pool las descarta a los 45 s.
 - La identidad del usuario llega por `middleware.ConIdentidad`, que solo debe llamar el middleware de
-  sesión (`servidor.ConAutenticador`). Hasta la Fase 3 no hay login: las rutas protegidas responden 401.
+  sesión (`servidor.autenticarSesion`; `ConAutenticador` existe solo para pruebas).
+- Sesiones: cookie `baul_sesion` (HttpOnly, SameSite=Lax, Secure fuera de local/test, `Path` = prefijo del
+  tenant). En MySQL solo se guarda el sha256 del identificador, que se regenera al ingresar y al
+  completar el MFA. Toda consulta de sesión lleva el `tenant_id` del middleware.
+- Una sesión puede estar incompleta (falta el código MFA o falta configurarlo): entonces no hay
+  identidad en el contexto. Las rutas por rol usan `s.exigir(...)`; las de MFA, `s.conSesion(...)`.
+  Sin identidad, un GET redirige a `/ingresar` (o al paso pendiente) y lo demás responde 401.
+- Los mensajes de login son genéricos y la verificación gasta el mismo tiempo exista o no el correo
+  (`acceso.VerificarSenuelo`). El bloqueo por intentos lo decide `sp_login_registrar_fallo`.
+- No hay correo saliente: activar una cuenta o recuperar la contraseña se hace con un código de acceso
+  de un solo uso que genera un administrador (se muestra una vez; en la base queda su sha256).
+  Nunca viaja un token en la URL.
+- Secretos TOTP: cifrados con `cifrado.Caja` usando el contexto `mfa:{tenant}:{usuario}`. Cada código
+  sirve una vez (`usuario_mfa.ultimo_paso`).
+- Eventos de seguridad: los registran los SP en `eventos_seguridad` (por tenant); los 403 y los
+  rechazos CSRF quedan en el log JSON con el campo `evento`.
+- Solo un super administrador activo puede crear, modificar o generar códigos para otro super
+  administrador; lo validan los SP, no solo el handler.
+- `rutasProtegidas` y `rutasDeSesion` en `pruebas/integracion/acceso_test.go` deben listar toda ruta nueva.

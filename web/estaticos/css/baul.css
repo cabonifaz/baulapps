@@ -132,3 +132,13 @@ input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
 .muestra__color--primario { background: var(--color-primario); color: var(--color-sobre-primario); }
 .muestra__color--secundario { background: var(--color-secundario); color: var(--color-sobre-secundario); }
 .muestra__color--acento { background: var(--color-acento); color: var(--color-sobre-acento); }
+
+/* Acceso: ingresar, verificación en dos pasos y definir contraseña */
+.cabecera__usuario { display: flex; align-items: center; gap: 0.75rem; }
+.cabecera__usuario form { margin: 0; }
+.acceso { max-width: 26rem; margin: 2rem auto; }
+.acceso__logo { display: block; max-height: 5rem; max-width: 100%; margin-bottom: 1rem; }
+.acceso__texto { white-space: pre-line; }
+.codigo { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.5rem; letter-spacing: 0.08em; user-select: all; }
+.qr { display: block; margin: 1rem 0; border: 1px solid #d0d5dd; }
+.estado--inactivo { color: #b42318; }

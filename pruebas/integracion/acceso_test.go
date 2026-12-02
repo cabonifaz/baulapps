@@ -23,6 +23,15 @@ var rutasProtegidas = []struct {
 	{http.MethodGet, "/plataforma/tenants", true},
 	{http.MethodPost, "/plataforma/tenants", true},
 	{http.MethodPost, "/plataforma/tenants/2/estado", true},
+	{http.MethodGet, "/plataforma/tenants/2/administrador", true},
+	{http.MethodPost, "/plataforma/tenants/2/administrador", true},
+	{http.MethodGet, "/usuarios", false},
+	{http.MethodPost, "/usuarios", false},
+	{http.MethodGet, "/usuarios/1", false},
+	{http.MethodPost, "/usuarios/1", false},
+	{http.MethodPost, "/usuarios/1/codigo", false},
+	{http.MethodPost, "/usuarios/1/mfa/restablecer", false},
+	{http.MethodGet, "/configuracion/eventos", false},
 	{http.MethodGet, "/configuracion/identidad", false},
 	{http.MethodPost, "/configuracion/identidad", false},
 	{http.MethodGet, "/configuracion/preferencias", false},
@@ -43,6 +52,26 @@ var rutasProtegidas = []struct {
 	{http.MethodGet, "/configuracion/marca/vista-previa", false},
 	{http.MethodGet, "/configuracion/marca/borrador/tema.css", false},
 	{http.MethodGet, "/configuracion/marca/borrador/logo", false},
+}
+
+// rutasDeSesion bastan con haber ingresado, sin importar el rol. Las de MFA admiten la
+// sesión que aún debe configurarlo, por eso no pasan por el control de rol.
+var rutasDeSesion = []struct{ metodo, ruta string }{
+	{http.MethodGet, "/"},
+	{http.MethodGet, "/cuenta"},
+	{http.MethodPost, "/cuenta/clave"},
+	{http.MethodGet, "/cuenta/mfa"},
+	{http.MethodPost, "/cuenta/mfa/iniciar"},
+	{http.MethodGet, "/cuenta/mfa/qr"},
+	{http.MethodPost, "/cuenta/mfa/confirmar"},
+}
+
+// estadoSinSesion: sin sesión, una página lleva a Ingresar y una acción se rechaza.
+func estadoSinSesion(metodo string) int {
+	if metodo == http.MethodGet {
+		return http.StatusSeeOther
+	}
+	return http.StatusUnauthorized
 }
 
 func pedirProtegida(handler http.Handler, metodo, ruta string, quien persona) *httptest.ResponseRecorder {
@@ -74,8 +103,15 @@ func TestRutasProtegidasExigenSesionYRol(t *testing.T) {
 		t.Run(intruso.nombre, func(t *testing.T) {
 			for _, ruta := range rutasProtegidas {
 				w := pedirProtegida(handler, ruta.metodo, "/t/it-acc-acme"+ruta.ruta, intruso.quien)
-				if w.Code != intruso.estado {
-					t.Errorf("%s %s: estado %d, se esperaba %d", ruta.metodo, ruta.ruta, w.Code, intruso.estado)
+				esperado := intruso.estado
+				if intruso.quien == anonimo {
+					esperado = estadoSinSesion(ruta.metodo)
+				}
+				if w.Code != esperado {
+					t.Errorf("%s %s: estado %d, se esperaba %d", ruta.metodo, ruta.ruta, w.Code, esperado)
+				}
+				if destino := w.Header().Get("Location"); w.Code == http.StatusSeeOther && destino != "/t/it-acc-acme/ingresar" {
+					t.Errorf("%s %s: redirige a %q", ruta.metodo, ruta.ruta, destino)
 				}
 			}
 		})
@@ -93,6 +129,15 @@ func TestRutasProtegidasExigenSesionYRol(t *testing.T) {
 			}
 			if w := pedirProtegida(handler, ruta.metodo, "/t/plataforma"+ruta.ruta, adminPlataforma); w.Code != http.StatusForbidden {
 				t.Errorf("%s %s como admin del tenant plataforma: estado %d", ruta.metodo, ruta.ruta, w.Code)
+			}
+		}
+	})
+
+	t.Run("rutas de sesión sin haber ingresado", func(t *testing.T) {
+		for _, ruta := range rutasDeSesion {
+			w := pedirProtegida(handler, ruta.metodo, "/t/it-acc-acme"+ruta.ruta, anonimo)
+			if w.Code != estadoSinSesion(ruta.metodo) {
+				t.Errorf("%s %s: estado %d", ruta.metodo, ruta.ruta, w.Code)
 			}
 		}
 	})
@@ -134,8 +179,8 @@ func TestAdministradorConfiguraSuTenant(t *testing.T) {
 		t.Fatalf("redirección inesperada: %s", destino)
 	}
 	exigirTexto(t, ver(handler, base+"/identidad?aviso=guardado", admin), "Los cambios se guardaron.")
-	exigirTexto(t, ver(handler, "/t/it-cfg-acme/", anonimo), "Acme Renovada")
-	exigirTexto(t, ver(handler, "/t/it-cfg-globex/", anonimo), "Baúl de Globex")
+	exigirTexto(t, ver(handler, "/t/it-cfg-acme/ingresar", anonimo), "Acme Renovada")
+	exigirTexto(t, ver(handler, "/t/it-cfg-globex/ingresar", anonimo), "Baúl de Globex")
 
 	rechazo := publicar(handler, base+"/identidad", admin, url.Values{"nombre": {"Acme"}, "ruc": {"123"}})
 	exigirEstado(t, rechazo, http.StatusUnprocessableEntity)
@@ -205,7 +250,7 @@ func TestSuperAdministradorGestionaTenants(t *testing.T) {
 	exigirEstado(t, listado, http.StatusOK)
 	exigirTexto(t, listado, "it-por-web")
 	exigirTexto(t, listado, "Suspender")
-	exigirTexto(t, ver(handler, "/t/it-por-web/", anonimo), "Baúl de Creado por Web")
+	exigirTexto(t, ver(handler, "/t/it-por-web/ingresar", anonimo), "Baúl de Creado por Web")
 
 	ctx, cancelar := contexto()
 	defer cancelar()
@@ -215,9 +260,9 @@ func TestSuperAdministradorGestionaTenants(t *testing.T) {
 	}
 	rutaEstado := base + "/" + strconv.FormatInt(nuevo.ID, 10) + "/estado"
 	exigirEstado(t, publicar(handler, rutaEstado, super, url.Values{"estado": {tenants.EstadoSuspendido}}), http.StatusSeeOther)
-	exigirEstado(t, ver(handler, "/t/it-por-web/", anonimo), http.StatusForbidden)
+	exigirEstado(t, ver(handler, "/t/it-por-web/ingresar", anonimo), http.StatusForbidden)
 	exigirEstado(t, publicar(handler, rutaEstado, super, url.Values{"estado": {tenants.EstadoActivo}}), http.StatusSeeOther)
-	exigirEstado(t, ver(handler, "/t/it-por-web/", anonimo), http.StatusOK)
+	exigirEstado(t, ver(handler, "/t/it-por-web/ingresar", anonimo), http.StatusOK)
 
 	protegido := publicar(handler, base+"/1/estado", super, url.Values{"estado": {tenants.EstadoSuspendido}})
 	exigirEstado(t, protegido, http.StatusUnprocessableEntity)

@@ -1,0 +1,32 @@
+{{define "contenido"}}
+<h1>Verificación en dos pasos</h1>
+{{if .Datos.Activo}}
+<p>La verificación en dos pasos está activa: al ingresar se te pide un código de tu aplicación autenticadora.</p>
+<p class="nota">Si cambias de teléfono, pide a un administrador que la restablezca y vuelve a configurarla.</p>
+<p><a href="{{.Prefijo}}/cuenta">Volver a Mi cuenta</a></p>
+{{else}}
+{{if .Datos.Obligatorio}}<p class="panel panel--aviso">Tu organización exige la verificación en dos pasos. Configúrala para continuar.</p>{{end}}
+{{if .Datos.Pendiente}}
+<ol>
+  <li>Abre tu aplicación autenticadora (Google Authenticator, Microsoft Authenticator, Authy u otra).</li>
+  <li>Escanea este código QR.</li>
+  <li>Escribe el código de 6 dígitos que muestra la aplicación.</li>
+</ol>
+<img class="qr" src="{{.Prefijo}}/cuenta/mfa/qr" width="220" height="220" alt="Código QR para la aplicación autenticadora">
+<p class="nota">¿No puedes escanear? Escribe esta clave en la aplicación: <code>{{.Datos.Secreto}}</code></p>
+<form class="formulario" method="post" action="{{.Prefijo}}/cuenta/mfa/confirmar">
+  <label for="codigo">Código</label>
+  <input id="codigo" name="codigo" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code">
+  <button class="boton" type="submit">Activar</button>
+</form>
+{{else}}
+<p>Agrega un segundo paso al ingresar: además de tu contraseña, un código que genera tu teléfono.</p>
+<form method="post" action="{{.Prefijo}}/cuenta/mfa/iniciar">
+  <button class="boton" type="submit">Configurar</button>
+</form>
+{{end}}
+<form method="post" action="{{.Prefijo}}/salir">
+  <button class="boton boton--secundario" type="submit">Salir</button>
+</form>
+{{end}}
+{{end}}

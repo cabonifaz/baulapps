@@ -22,12 +22,12 @@ func TestExigirRol(t *testing.T) {
 		estado    int
 	}{
 		{"sin sesión", nil, tenantAcme, []string{RolAdminTenant}, http.StatusUnauthorized},
-		{"administrador en su tenant", &Identidad{1, tenantAcme, "Ana", RolAdminTenant}, tenantAcme, []string{RolAdminTenant}, http.StatusOK},
-		{"administrador en otro tenant", &Identidad{1, tenantGlobex, "Ana", RolAdminTenant}, tenantAcme, []string{RolAdminTenant}, http.StatusForbidden},
-		{"usuario sin el rol", &Identidad{1, tenantAcme, "Ana", RolUsuario}, tenantAcme, []string{RolAdminTenant}, http.StatusForbidden},
-		{"super administrador en plataforma", &Identidad{1, tenants.IDPlataforma, "Root", RolSuperAdmin}, tenants.IDPlataforma, []string{RolSuperAdmin}, http.StatusOK},
-		{"rol de super administrador fuera de plataforma", &Identidad{1, tenantAcme, "Falso", RolSuperAdmin}, tenantAcme, []string{RolSuperAdmin, RolAdminTenant}, http.StatusForbidden},
-		{"super administrador en tenant ajeno", &Identidad{1, tenants.IDPlataforma, "Root", RolSuperAdmin}, tenantAcme, []string{RolSuperAdmin}, http.StatusForbidden},
+		{"administrador en su tenant", &Identidad{UsuarioID: 1, TenantID: tenantAcme, Nombre: "Ana", Rol: RolAdminTenant}, tenantAcme, []string{RolAdminTenant}, http.StatusOK},
+		{"administrador en otro tenant", &Identidad{UsuarioID: 1, TenantID: tenantGlobex, Nombre: "Ana", Rol: RolAdminTenant}, tenantAcme, []string{RolAdminTenant}, http.StatusForbidden},
+		{"usuario sin el rol", &Identidad{UsuarioID: 1, TenantID: tenantAcme, Nombre: "Ana", Rol: RolUsuario}, tenantAcme, []string{RolAdminTenant}, http.StatusForbidden},
+		{"super administrador en plataforma", &Identidad{UsuarioID: 1, TenantID: tenants.IDPlataforma, Nombre: "Root", Rol: RolSuperAdmin}, tenants.IDPlataforma, []string{RolSuperAdmin}, http.StatusOK},
+		{"rol de super administrador fuera de plataforma", &Identidad{UsuarioID: 1, TenantID: tenantAcme, Nombre: "Falso", Rol: RolSuperAdmin}, tenantAcme, []string{RolSuperAdmin, RolAdminTenant}, http.StatusForbidden},
+		{"super administrador en tenant ajeno", &Identidad{UsuarioID: 1, TenantID: tenants.IDPlataforma, Nombre: "Root", Rol: RolSuperAdmin}, tenantAcme, []string{RolSuperAdmin}, http.StatusForbidden},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nombre, func(t *testing.T) {
@@ -59,7 +59,7 @@ func TestExigirRol(t *testing.T) {
 func TestExigirRolSinTenantResueltoDeniega(t *testing.T) {
 	guardia := ExigirRol(paginasFalsas{}, loggerSilencioso(), RolAdminTenant)
 	h := guardia(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Fatal("no debe ejecutarse") }))
-	ctx := ConIdentidad(context.Background(), Identidad{1, 2, "Ana", RolAdminTenant})
+	ctx := ConIdentidad(context.Background(), Identidad{UsuarioID: 1, TenantID: 2, Nombre: "Ana", Rol: RolAdminTenant})
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/x", nil).WithContext(ctx))
 	if w.Code != http.StatusForbidden {

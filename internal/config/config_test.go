@@ -86,22 +86,3 @@ func TestCargarArchivoRechazaLineaInvalida(t *testing.T) {
 		t.Fatal("se esperaba error por línea inválida")
 	}
 }
-
-func TestAccesoLocalSoloEnEntornoLocal(t *testing.T) {
-	t.Setenv("BAUL_ARCHIVO_ENV", "")
-	t.Setenv("BAUL_ACCESO_LOCAL", "1")
-	for _, entorno := range []string{"staging", "preprod", "prod", "test"} {
-		t.Setenv("BAUL_ENTORNO", entorno)
-		if _, err := Cargar(); err == nil {
-			t.Fatalf("el acceso local debe rechazarse en %s", entorno)
-		}
-	}
-	t.Setenv("BAUL_ENTORNO", "local")
-	if cfg, err := Cargar(); err != nil || !cfg.AccesoLocal {
-		t.Fatalf("en local debe aceptarse: %+v, %v", cfg, err)
-	}
-	t.Setenv("BAUL_ACCESO_LOCAL", "")
-	if cfg, _ := Cargar(); cfg.AccesoLocal {
-		t.Fatal("sin la variable el acceso local debe estar apagado")
-	}
-}

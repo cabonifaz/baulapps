@@ -9,7 +9,7 @@ y se suspenden o reactivan cuando hace falta.
 
 | Rol | Qué puede hacer |
 |---|---|
-| Super administrador | Crear tenants, buscarlos, suspenderlos y reactivarlos |
+| Super administrador | Crear tenants, buscarlos, suspenderlos y reactivarlos, y crear el primer administrador de cada uno |
 
 El super administrador es un usuario del tenant reservado **Plataforma Baúl** (código `plataforma`).
 Nadie más ve el menú **Plataforma**.
@@ -25,7 +25,14 @@ Nadie más ve el menú **Plataforma**.
   - **Suspender** — bloquea el acceso a ese tenant.
   - **Reactivar** — devuelve el acceso a un tenant suspendido.
   - **Crear tenant** — da de alta una organización nueva con los datos del formulario.
+  - **Crear administrador** — abre el formulario para dar de alta al administrador de ese tenant.
   - **Anterior** / **Siguiente** — cambian de página cuando hay más de 25 tenants.
+
+### Crear administrador
+
+- **Cómo llegar:** Plataforma → Tenants → **Crear administrador** en la fila del tenant
+- **Qué muestra:** los campos **Correo** y **Nombre** del nuevo administrador.
+- **Botones:** **Crear administrador** — crea a la persona y muestra, una única vez, su código de acceso.
 
 ## Reglas
 
@@ -46,6 +53,7 @@ Nadie más ve el menú **Plataforma**.
 
 - [Crear un tenant](../guias/plataforma/crear-un-tenant.md)
 - [Suspender o reactivar un tenant](../guias/plataforma/suspender-o-reactivar-un-tenant.md)
+- [Crear el administrador de un tenant](../guias/plataforma/crear-el-administrador-de-un-tenant.md)
 
 ## Preguntas frecuentes
 

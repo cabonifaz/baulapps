@@ -1,0 +1,38 @@
+{{define "contenido"}}
+{{with .Datos.Formulario.Usuario}}
+<h1>{{.Nombre}}</h1>
+<p>{{.Correo}} · {{if .Bloqueado}}Bloqueado temporalmente por intentos fallidos{{else if not .TieneClave}}Todavía no definió su contraseña{{else if .MFAActivo}}Ingresa con contraseña y verificación en dos pasos{{else}}Ingresa con contraseña{{end}}</p>
+{{end}}
+
+<form class="formulario" method="post" action="{{.Prefijo}}/usuarios/{{.Datos.Formulario.Usuario.ID}}">
+  {{template "datos_usuario" .Datos.Formulario}}
+
+  <label for="estado">Estado</label>
+  <select id="estado" name="estado">
+    <option value="activo"{{if eq .Datos.Formulario.Usuario.Estado "activo"}} selected{{end}}>Activo</option>
+    <option value="inactivo"{{if eq .Datos.Formulario.Usuario.Estado "inactivo"}} selected{{end}}>Inactivo</option>
+  </select>
+  {{if .Datos.EsUnoMismo}}<p class="nota">Este es tu usuario: no puedes cambiar tu rol ni desactivarte.</p>{{end}}
+
+  <button class="boton" type="submit">Guardar</button>
+</form>
+
+<h2>Acceso</h2>
+<section class="tarjeta">
+  <h3>Código de acceso</h3>
+  <p>Genera un código de un solo uso para que la persona defina su contraseña: al activar su cuenta, si la olvidó o si quedó bloqueada. Vale 24 horas y reemplaza al código anterior.</p>
+  <form method="post" action="{{.Prefijo}}/usuarios/{{.Datos.Formulario.Usuario.ID}}/codigo">
+    <button class="boton" type="submit">Generar código de acceso</button>
+  </form>
+</section>
+{{if .Datos.Formulario.Usuario.MFAActivo}}
+<section class="tarjeta">
+  <h3>Verificación en dos pasos</h3>
+  <p>Si la persona perdió o cambió su teléfono, quita su verificación en dos pasos. Se cerrarán sus sesiones y podrá configurarla otra vez.</p>
+  <form method="post" action="{{.Prefijo}}/usuarios/{{.Datos.Formulario.Usuario.ID}}/mfa/restablecer">
+    <button class="boton boton--peligro" type="submit">Restablecer verificación en dos pasos</button>
+  </form>
+</section>
+{{end}}
+<p><a href="{{.Prefijo}}/usuarios">Volver a Usuarios</a></p>
+{{end}}

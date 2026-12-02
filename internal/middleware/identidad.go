@@ -23,6 +23,7 @@ type Identidad struct {
 	UsuarioID int64
 	TenantID  int64
 	Nombre    string
+	Correo    string
 	Rol       string
 }
 

@@ -22,7 +22,9 @@ var paginas = []string{
 	"portada", "inicio_tenant", "error",
 	"plataforma_tenants",
 	"config_identidad", "config_marca", "config_marca_vista_previa",
-	"config_preferencias", "config_seguridad", "config_campos", "config_auditoria",
+	"config_preferencias", "config_seguridad", "config_campos", "config_auditoria", "config_eventos",
+	"ingresar", "ingresar_mfa", "recuperar", "cuenta", "cuenta_mfa",
+	"usuarios", "usuario", "codigo_acceso", "plataforma_administrador",
 }
 
 // FuenteMarca entrega la marca publicada de un tenant (normalmente la caché en memoria).

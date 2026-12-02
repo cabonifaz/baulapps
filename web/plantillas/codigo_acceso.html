@@ -1,0 +1,15 @@
+{{define "contenido"}}
+<h1>Código de acceso</h1>
+<section class="panel panel--aviso">
+  <p>Código para <strong>{{.Datos.Nombre}}</strong> ({{.Datos.Correo}}):</p>
+  <p class="codigo">{{.Datos.Codigo}}</p>
+  <p>Cópialo ahora: <strong>no se volverá a mostrar</strong>. Vale {{.Datos.Horas}} horas y sirve una sola vez.</p>
+</section>
+<h2>Qué hacer con el código</h2>
+<ol>
+  <li>Entrégalo a la persona por un medio seguro (en persona o por llamada).</li>
+  <li>Pídele que abra <code>{{.Datos.RutaDefinir}}</code>, o que elija <strong>Tengo un código de acceso</strong> en la pantalla Ingresar.</li>
+  <li>Ahí escribe su correo, el código y su nueva contraseña.</li>
+</ol>
+<p><a class="boton boton--secundario" href="{{.Datos.RutaVolver}}">Volver</a></p>
+{{end}}

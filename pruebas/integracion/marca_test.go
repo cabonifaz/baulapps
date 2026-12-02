@@ -218,7 +218,7 @@ func TestFlujoDeMarcaPorHTTP(t *testing.T) {
 	}
 	revalidarLogo := httptestGet(base+"/marca/logo", "If-None-Match", logo.Header().Get("ETag"))
 	exigirEstado(t, enviar(handler, revalidarLogo, anonimo), http.StatusNotModified)
-	exigirTexto(t, ver(handler, base+"/", anonimo), base+"/marca/logo?v=")
+	exigirTexto(t, ver(handler, base+"/ingresar", anonimo), base+"/marca/logo?v=")
 
 	// Aislamiento: el otro tenant conserva su tema y no tiene logo.
 	exigirTexto(t, ver(handler, "/t/it-web-globex/tema.css", anonimo), "--color-primario:#1F3A5F")

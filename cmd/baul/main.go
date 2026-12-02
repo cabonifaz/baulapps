@@ -3,6 +3,7 @@
 //	baul servir    inicia el servidor HTTP
 //	baul migrar    aplica las migraciones pendientes
 //	baul arrancar  aplica las migraciones y luego inicia el servidor (usado en Docker)
+//	baul crear-superadmin  crea el primer super administrador y muestra su código de acceso
 package main
 
 import (
@@ -33,7 +34,7 @@ func main() {
 
 func ejecutar(argumentos []string) error {
 	if len(argumentos) != 1 {
-		return errors.New("uso: baul servir | migrar | arrancar")
+		return errors.New("uso: baul servir | migrar | arrancar | crear-superadmin")
 	}
 	cfg, err := config.Cargar()
 	if err != nil {
@@ -52,6 +53,8 @@ func ejecutar(argumentos []string) error {
 			return err
 		}
 		return servir(cfg, logger)
+	case "crear-superadmin":
+		return crearSuperAdmin(cfg)
 	}
 	return fmt.Errorf("comando desconocido: %q", argumentos[0])
 }

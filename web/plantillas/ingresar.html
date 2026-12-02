@@ -1,0 +1,18 @@
+{{define "contenido"}}
+<section class="acceso">
+  {{with .RutaImagen "logo"}}<img class="acceso__logo" src="{{.}}" alt="">{{end}}
+  <h1>Baúl de {{.Tenant.Nombre}}</h1>
+  {{with .Datos.TextoLogin}}<p class="acceso__texto">{{.}}</p>{{end}}
+
+  <form class="formulario" method="post" action="{{.Prefijo}}/ingresar">
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" value="{{.Datos.Correo}}" required maxlength="254" autocomplete="username" autofocus>
+
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" required maxlength="128" autocomplete="current-password">
+
+    <button class="boton" type="submit">Ingresar</button>
+  </form>
+  <p class="nota"><a href="{{.Prefijo}}/recuperar">Tengo un código de acceso</a> · ¿Olvidaste tu contraseña? Pide un código de acceso a tu administrador.</p>
+</section>
+{{end}}

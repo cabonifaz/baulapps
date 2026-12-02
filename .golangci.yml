@@ -24,9 +24,10 @@ linters:
       min-complexity: 12
   exclusions:
     rules:
-      # Los tests usan tablas de casos largas y SQL de preparación de datos.
+      # Los tests usan tablas de casos largas, SQL de preparación de datos y ayudantes
+      # que abren su propio contexto con plazo.
       - path: _test\.go
-        linters: [funlen, gosec, noctx, gocyclo]
+        linters: [funlen, gosec, noctx, gocyclo, contextcheck]
 
 formatters:
   enable:

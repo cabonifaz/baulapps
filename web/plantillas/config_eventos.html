@@ -1,0 +1,24 @@
+{{define "contenido"}}
+<h1>Eventos de seguridad</h1>
+<p>Ingresos, intentos fallidos, bloqueos, verificación en dos pasos y cambios de rol, del más reciente al más antiguo.</p>
+
+<table class="tabla">
+  <thead>
+    <tr><th>Fecha</th><th>Evento</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Lista}}
+    <tr>
+      <td>{{fecha .Fecha}}</td>
+      <td>{{.Evento}}</td>
+      <td>{{if .Correo}}{{.Correo}}{{else}}Desconocido{{end}}</td>
+      <td>{{.IP}}</td>
+      <td>{{.Detalle}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="5">Todavía no hay eventos registrados.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+{{template "paginacion" .Datos}}
+{{end}}
