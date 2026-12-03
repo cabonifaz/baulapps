@@ -4,6 +4,8 @@ package vistas
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -16,7 +18,10 @@ import (
 	"github.com/cabonifaz/baulapps/internal/tenants"
 )
 
-const carpetaPlantillas = "plantillas"
+const (
+	carpetaPlantillas = "plantillas"
+	carpetaEstaticos  = "estaticos"
+)
 
 var paginas = []string{
 	"portada", "inicio_tenant", "error",
@@ -70,6 +75,13 @@ func (p Pagina) RutaImagen(tipo string) string {
 	return base + tipo + "?v=" + p.Marca.HuellaImagen(tipo)[:12]
 }
 
+// enlaceMenu es una entrada del menú lateral ya resuelta para la página actual.
+type enlaceMenu struct {
+	Activo bool
+	Ruta   string
+	Texto  string
+}
+
 type datosError struct {
 	Mensaje    string
 	Referencia string
@@ -85,7 +97,15 @@ type Renderizador struct {
 // Nuevo analiza todas las plantillas al arrancar; un error aquí impide iniciar.
 func Nuevo(archivos fs.FS, marcas FuenteMarca, logger *slog.Logger) (*Renderizador, error) {
 	r := &Renderizador{plantillas: make(map[string]*template.Template), marcas: marcas, logger: logger}
+	huellas, err := huellasDeEstaticos(archivos)
+	if err != nil {
+		return nil, err
+	}
 	funciones := template.FuncMap{
+		"estatico": func(ruta string) string { return "/" + carpetaEstaticos + "/" + ruta + "?v=" + huellas[ruta] },
+		"enlace": func(p Pagina, seccion, ruta, texto string) enlaceMenu {
+			return enlaceMenu{Activo: p.Seccion == seccion, Ruta: p.Prefijo + ruta, Texto: texto}
+		},
 		"fecha": func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") + " UTC" },
 	}
 	for _, nombre := range paginas {
@@ -161,4 +181,27 @@ func textoDeError(estado int) (titulo, mensaje string) {
 		return "Servicio no disponible", "Vuelve a intentarlo en unos minutos."
 	}
 	return "Ocurrió un error", "No pudimos completar la operación. Vuelve a intentarlo."
+}
+
+// huellasDeEstaticos calcula una huella corta de cada archivo estático. Va en la
+// dirección (?v=) para que el navegador pida el archivo nuevo en cuanto cambia,
+// aunque tenga el anterior en caché.
+func huellasDeEstaticos(archivos fs.FS) (map[string]string, error) {
+	huellas := make(map[string]string)
+	err := fs.WalkDir(archivos, carpetaEstaticos, func(ruta string, entrada fs.DirEntry, err error) error {
+		if err != nil || entrada.IsDir() {
+			return err
+		}
+		contenido, err := fs.ReadFile(archivos, ruta)
+		if err != nil {
+			return err
+		}
+		suma := sha256.Sum256(contenido)
+		huellas[ruta[len(carpetaEstaticos)+1:]] = hex.EncodeToString(suma[:6])
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("calcular huellas de estáticos: %w", err)
+	}
+	return huellas, nil
 }

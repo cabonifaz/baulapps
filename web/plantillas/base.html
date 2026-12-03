@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true}'>
   <title>{{.Titulo}} · {{if .Tenant}}{{.Tenant.Nombre}}{{else}}Baúl{{end}}</title>
-  <link rel="stylesheet" href="/estaticos/css/baul.css">
+  <link rel="stylesheet" href="{{estatico "css/baul.css"}}">
   {{if .Tenant}}<link rel="stylesheet" href="{{.RutaTema}}">{{end}}
   {{with .RutaImagen "favicon"}}<link rel="icon" type="image/png" href="{{.}}">{{end}}
-  <script src="/estaticos/js/htmx.min.js" defer></script>
+  <script src="{{estatico "js/htmx.min.js"}}" defer></script>
 </head>
-<body>
+<body class="{{if .Identidad}}pagina--app{{else}}pagina--publica{{end}}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <a class="cabecera__marca" href="{{.Prefijo}}/">
       {{with .RutaImagen "logo"}}<img class="cabecera__logo" src="{{.}}" alt="">{{end}}
@@ -18,36 +19,48 @@
     </a>
     {{if .Identidad}}
     <div class="cabecera__usuario">
-      <a href="{{.Prefijo}}/cuenta">{{.Identidad.Nombre}}</a>
-      <form method="post" action="{{.Prefijo}}/salir"><button class="boton boton--secundario" type="submit">Salir</button></form>
+      <a class="cabecera__cuenta" href="{{.Prefijo}}/cuenta">{{.Identidad.Nombre}}</a>
+      <form method="post" action="{{.Prefijo}}/salir"><button class="boton boton--cabecera" type="submit">Salir</button></form>
     </div>
     {{end}}
   </header>
-  {{if .Identidad}}{{if .Identidad.AdministraTenant}}
-  <nav class="menu" aria-label="Administración">
-    <span class="menu__grupo">Administración</span>
-    <a class="menu__enlace{{if eq .Seccion "usuarios"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/usuarios">Usuarios</a>
-    {{if .Identidad.EsSuperAdmin}}
-    <span class="menu__grupo">Plataforma</span>
-    <a class="menu__enlace{{if eq .Seccion "tenants"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/plataforma/tenants">Tenants</a>
+  <div class="marco">
+    {{if .Identidad}}
+    <nav class="menu" aria-label="Principal">
+      {{template "enlace_menu" (enlace . "inicio" "/" "Inicio")}}
+      {{template "enlace_menu" (enlace . "cuenta" "/cuenta" "Mi cuenta")}}
+      {{if .Identidad.AdministraTenant}}
+      <span class="menu__grupo">Administración</span>
+      {{template "enlace_menu" (enlace . "usuarios" "/usuarios" "Usuarios")}}
+      {{if .Identidad.EsSuperAdmin}}
+      <span class="menu__grupo">Plataforma</span>
+      {{template "enlace_menu" (enlace . "tenants" "/plataforma/tenants" "Tenants")}}
+      {{end}}
+      <span class="menu__grupo">Configuración</span>
+      {{template "enlace_menu" (enlace . "identidad" "/configuracion/identidad" "Identidad")}}
+      {{template "enlace_menu" (enlace . "marca" "/configuracion/marca" "Marca")}}
+      {{template "enlace_menu" (enlace . "preferencias" "/configuracion/preferencias" "Preferencias")}}
+      {{template "enlace_menu" (enlace . "seguridad" "/configuracion/seguridad" "Seguridad")}}
+      {{template "enlace_menu" (enlace . "campos" "/configuracion/campos" "Campos personalizados")}}
+      {{template "enlace_menu" (enlace . "auditoria" "/configuracion/auditoria" "Auditoría")}}
+      {{template "enlace_menu" (enlace . "eventos" "/configuracion/eventos" "Eventos de seguridad")}}
+      {{end}}
+    </nav>
     {{end}}
-    <span class="menu__grupo">Configuración</span>
-    <a class="menu__enlace{{if eq .Seccion "identidad"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/identidad">Identidad</a>
-    <a class="menu__enlace{{if eq .Seccion "marca"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/marca">Marca</a>
-    <a class="menu__enlace{{if eq .Seccion "preferencias"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/preferencias">Preferencias</a>
-    <a class="menu__enlace{{if eq .Seccion "seguridad"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/seguridad">Seguridad</a>
-    <a class="menu__enlace{{if eq .Seccion "campos"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/campos">Campos personalizados</a>
-    <a class="menu__enlace{{if eq .Seccion "auditoria"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/auditoria">Auditoría</a>
-    <a class="menu__enlace{{if eq .Seccion "eventos"}} menu__enlace--activo{{end}}" href="{{.Prefijo}}/configuracion/eventos">Eventos de seguridad</a>
-  </nav>
-  {{end}}{{end}}
-  <main class="contenido">
-    {{if .Aviso}}<p class="mensaje mensaje--exito" role="status">{{.Aviso}}</p>{{end}}
-    {{if .Error}}<p class="mensaje mensaje--error" role="alert">{{.Error}}</p>{{end}}
-    {{template "contenido" .}}
-  </main>
+    <main id="contenido" class="contenido" tabindex="-1">
+      {{if .Aviso}}<p class="mensaje mensaje--exito" role="status">{{template "icono_exito"}}<span>{{.Aviso}}</span></p>{{end}}
+      {{if .Error}}<p class="mensaje mensaje--error" role="alert">{{template "icono_error"}}<span>{{.Error}}</span></p>{{end}}
+      {{template "contenido" .}}
+    </main>
+  </div>
 </body>
 </html>{{end}}
+
+{{define "enlace_menu"}}<a class="menu__enlace{{if .Activo}} menu__enlace--activo{{end}}" href="{{.Ruta}}"{{if .Activo}} aria-current="page"{{end}}>{{.Texto}}</a>{{end}}
+
+{{define "icono_exito"}}<svg class="icono" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>{{end}}
+
+{{define "icono_error"}}<svg class="icono" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>{{end}}
 
 {{define "paginacion"}}
 <nav class="paginacion" aria-label="Páginas">

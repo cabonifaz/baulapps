@@ -2,6 +2,7 @@
 <h1>Auditoría</h1>
 <p>Registro de los cambios hechos en la configuración, del más reciente al más antiguo.</p>
 
+<div class="tabla-marco">
 <table class="tabla">
   <thead>
     <tr><th>Fecha</th><th>Acción</th><th>Sobre</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr>
@@ -21,5 +22,6 @@
     {{end}}
   </tbody>
 </table>
+</div>
 {{template "paginacion" .Datos}}
 {{end}}

@@ -1,4 +1,8 @@
 {{define "contenido"}}
 <h1>Baúl de {{.Tenant.Nombre}}</h1>
-<p>Hola, {{.Identidad.Nombre}}. Aquí aparecerán tus aplicaciones.</p>
+<p class="entrada">Hola, {{.Identidad.Nombre}}. Aquí aparecerán tus aplicaciones.</p>
+<section class="vacio" aria-labelledby="sin-apps">
+  <h2 id="sin-apps">Tu baúl aún está vacío</h2>
+  <p>Cuando tu administrador te dé acceso a una aplicación, la verás en esta pantalla.</p>
+</section>
 {{end}}

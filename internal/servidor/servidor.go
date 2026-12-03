@@ -176,7 +176,7 @@ func (s *Servidor) portada(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servidor) inicioTenant(w http.ResponseWriter, r *http.Request) {
-	s.vistas.Mostrar(w, r, http.StatusOK, "inicio_tenant", vistas.Pagina{Titulo: "Inicio", Aviso: aviso(r)})
+	s.vistas.Mostrar(w, r, http.StatusOK, "inicio_tenant", vistas.Pagina{Titulo: "Inicio", Seccion: "inicio", Aviso: aviso(r)})
 }
 
 func (s *Servidor) noEncontrado(w http.ResponseWriter, r *http.Request) {

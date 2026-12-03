@@ -7,6 +7,7 @@
   <button class="boton boton--secundario" type="submit">Buscar</button>
 </form>
 
+<div class="tabla-marco">
 <table class="tabla">
   <thead>
     <tr><th>Nombre</th><th>Código</th><th>RUC</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr>
@@ -39,6 +40,7 @@
     {{end}}
   </tbody>
 </table>
+</div>
 {{template "paginacion" .Datos}}
 
 <h2>Crear tenant</h2>
