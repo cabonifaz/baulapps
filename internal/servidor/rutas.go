@@ -75,6 +75,7 @@ func (s *Servidor) rutasDePersona() []ruta {
 		{"GET /{$}", s.inicioTenant},
 		{"GET /cuenta", s.verCuenta},
 		{"POST /cuenta/clave", s.cambiarClave},
+		{"GET /apps/{id}/icono", s.iconoDeApp},
 	}
 }
 
@@ -100,6 +101,9 @@ func (s *Servidor) rutasDeAdministrador() []ruta {
 		{"POST /configuracion/campos/{id}/eliminar", s.eliminarCampo},
 		{"GET /configuracion/auditoria", s.verAuditoria},
 		{"GET /configuracion/eventos", s.verEventos},
+		{"GET /configuracion/baul", s.verConfigBaul},
+		{"POST /configuracion/baul/preferencias", s.guardarPreferenciaBaul},
+		{"POST /configuracion/baul/apps/{id}", s.guardarAppDeBaul},
 	}
 }
 
@@ -125,5 +129,16 @@ func (s *Servidor) rutasDeSuperAdministrador() []ruta {
 		{"POST /plataforma/tenants/{id}/estado", s.cambiarEstadoTenant},
 		{"GET /plataforma/tenants/{id}/administrador", s.verAdministradorDeTenant},
 		{"POST /plataforma/tenants/{id}/administrador", s.crearAdministradorDeTenant},
+
+		{"GET /plataforma/apps", s.verApps},
+		{"POST /plataforma/apps", s.crearApp},
+		{"GET /plataforma/apps/{id}", s.verApp},
+		{"POST /plataforma/apps/{id}", s.guardarApp},
+		{"POST /plataforma/apps/{id}/icono", s.subirIconoApp},
+		{"POST /plataforma/apps/{id}/probar", s.probarApp},
+		{"POST /plataforma/apps/{id}/estado", s.cambiarEstadoApp},
+		{"POST /plataforma/apps/{id}/secreto", s.rotarSecretoApp},
+		{"POST /plataforma/apps/{id}/secretos/{secreto}/revocar", s.revocarSecretoApp},
+		{"POST /plataforma/apps/{id}/tenants", s.habilitarTenantApp},
 	}
 }

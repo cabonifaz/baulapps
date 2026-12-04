@@ -104,6 +104,8 @@ internal/marca/      colores y contraste WCAG, imágenes, tema CSS, caché de ma
 internal/auditoria/  actor de cada cambio y consulta de la bitácora
 internal/acceso/     contraseñas argon2id, códigos de acceso, sesiones, TOTP y eventos de seguridad
 internal/usuarios/   alta, edición y consulta de usuarios por tenant
+internal/apps/       registro de apps, secretos, habilitación por tenant y consulta de acceso a cada app
+internal/llaves/     llave de firma (cifrada en la base) y tokens de servicio firmados con go-jose
 internal/cifrado/    AES-256-GCM con la llave maestra (secretos guardados en la base)
 internal/vistas/     render con html/template
 internal/servidor/   rutas, handlers de todas las pantallas y ciclo de vida HTTP
@@ -158,3 +160,16 @@ pruebas/integracion/ tests contra MySQL
 - Solo un super administrador activo puede crear, modificar o generar códigos para otro super
   administrador; lo validan los SP, no solo el handler.
 - `rutasProtegidas` y `rutasDeSesion` en `pruebas/integracion/acceso_test.go` deben listar toda ruta nueva.
+- Apps: `apps`, `app_redirect_uris`, `app_secretos` y `llaves_firma` son tablas globales; sus SP exigen
+  `p_tenant_id = 1`. `tenant_apps` es por tenant. Una app aparece en un baúl solo si está activa,
+  habilitada para el tenant y visible; activarla exige una prueba de conexión exitosa.
+- Secretos de app: 256 bits aleatorios con prefijo `baul_`; se muestran una vez y en la base queda su
+  sha256. Rotar deja los anteriores con periodo de gracia; revocar es inmediato.
+- Tokens: los firma `internal/llaves` con go-jose (RS256, llave privada cifrada con `cifrado.Caja` y
+  contexto `llave-firma:{kid}`). El emisor es `BAUL_URL_PUBLICA`; las llaves públicas salen por
+  `/.well-known/jwks.json`. Nunca se arma ni se firma un token a mano.
+- Solicitudes salientes: solo `apps.Consultor`, que no sigue redirecciones, limita tiempo y tamaño y
+  rechaza IPs internas después de resolver el nombre (SSRF). La red interna solo se admite en local y test.
+- El baúl consulta `/api/sso/access` de cada app con un token de servicio de 60 s (audiencia = `client_id`)
+  y guarda la respuesta en `apps.CacheDeAccesos` por tenant, usuario y app (3 min; 30 s si la app falló).
+  El contrato está en `docs/manuales/integracion-de-aplicaciones.md`.

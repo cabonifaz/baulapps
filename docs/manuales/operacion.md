@@ -48,6 +48,14 @@ migraciones y revisión del estado del servicio.
 - `BAUL_LLAVE_MAESTRA` cifra los secretos guardados en la base (la verificación en dos pasos). Es
   obligatoria, distinta en cada ambiente y vive solo en las variables del ambiente. Si se pierde o se
   cambia, todos los usuarios deben volver a configurar su verificación en dos pasos.
+  También cifra la llave con la que Baúl firma sus tokens: si cambia, el programa no podrá abrirla.
+- `BAUL_URL_PUBLICA` es la dirección con la que el mundo llega a Baúl (por ejemplo
+  `https://baul.ejemplo.com`, sin barra final). Es obligatoria fuera de local y debe usar https. Las
+  aplicaciones la reciben como emisor de los tokens; cambiarla obliga a actualizar su configuración.
+- Las llaves públicas de firma se publican en `/.well-known/jwks.json`. La primera llave se crea sola
+  la primera vez que hace falta.
+- Baúl hace solicitudes salientes solo hacia la URL de consulta de acceso de cada aplicación, por
+  https, sin seguir redirecciones y nunca hacia redes internas.
 - Las sesiones se guardan en MySQL; reiniciar el programa no cierra la sesión de nadie.
 - Con `BAUL_ENTORNO=local` el programa solo atiende en esta máquina (`127.0.0.1`).
 

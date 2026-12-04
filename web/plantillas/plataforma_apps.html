@@ -1,0 +1,46 @@
+{{define "contenido"}}
+<h1>Aplicaciones</h1>
+<p>Aplicaciones que usan el inicio de sesión de Baúl. Una aplicación aparece en los baúles cuando está activa y habilitada para el tenant.</p>
+
+<form class="buscador" method="get" action="{{.Prefijo}}/plataforma/apps">
+  <label for="buscar">Buscar</label>
+  <input id="buscar" name="buscar" type="search" value="{{.Datos.Busqueda}}" maxlength="120">
+  <button class="boton boton--secundario" type="submit">Buscar</button>
+</form>
+
+<div class="tabla-marco">
+<table class="tabla">
+  <thead>
+    <tr><th>Nombre</th><th>Tipo</th><th>Estado</th><th>Conexión</th><th>Tenants</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Lista}}
+    <tr>
+      <td><a href="{{$.Prefijo}}/plataforma/apps/{{.ID}}">{{.Nombre}}</a></td>
+      <td>{{template "tipo_app" .Tipo}}</td>
+      <td><span class="estado estado--{{.Estado}}">{{if .Activa}}Activa{{else}}Inactiva{{end}}</span></td>
+      <td>{{if .Probada}}Probada{{else}}Sin probar{{end}}</td>
+      <td>{{.Tenants}}</td>
+    </tr>
+    {{else}}
+    <tr><td colspan="5">No hay aplicaciones que mostrar.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+</div>
+{{template "paginacion" .Datos}}
+
+<h2>Registrar aplicación</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/plataforma/apps">
+  {{template "campos_app" .Datos.Nueva}}
+
+  <label for="tipo">Tipo</label>
+  <select id="tipo" name="tipo">
+    <option value="confidencial"{{if eq .Datos.Nueva.Tipo "confidencial"}} selected{{end}}>Confidencial (tiene servidor y guarda un secreto)</option>
+    <option value="publica"{{if eq .Datos.Nueva.Tipo "publica"}} selected{{end}}>Pública (corre en el navegador o en el móvil, sin secreto)</option>
+  </select>
+  <p class="nota">El tipo no se puede cambiar después.</p>
+
+  <button class="boton" type="submit">Registrar aplicación</button>
+</form>
+{{end}}

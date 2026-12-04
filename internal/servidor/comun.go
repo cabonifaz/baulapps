@@ -17,7 +17,7 @@ const tamanoPagina = 25
 
 // avisos son los mensajes de éxito que puede mostrar una pantalla tras redirigir.
 // La URL solo lleva la clave; el texto nunca viene del usuario.
-var avisos = map[string]string{
+var avisos = map[string]string{ // #nosec G101 -- textos de pantalla, no credenciales
 	"guardado":   "Los cambios se guardaron.",
 	"creado":     "Se creó correctamente.",
 	"eliminado":  "Se eliminó correctamente.",
@@ -35,6 +35,15 @@ var avisos = map[string]string{
 	"mfa-activo":       "La verificación en dos pasos quedó activa.",
 	"mfa-restablecido": "Se quitó la verificación en dos pasos del usuario y se cerraron sus sesiones.",
 	"usuario-creado":   "El usuario se creó. Genera su código de acceso para que defina su contraseña.",
+
+	"app-creada":        "La aplicación se registró. Prueba la conexión antes de activarla.",
+	"icono":             "El ícono se guardó.",
+	"prueba-ok":         "La prueba de conexión fue exitosa. Ya puedes activar la aplicación.",
+	"app-activa":        "La aplicación quedó activa.",
+	"app-inactiva":      "La aplicación quedó inactiva: ya no aparece en ningún baúl.",
+	"secreto-revocado":  "El secreto se revocó. Dejó de funcionar de inmediato.",
+	"tenant-habilitado": "La aplicación quedó habilitada para el tenant.",
+	"tenant-quitado":    "Se quitó la aplicación del tenant.",
 }
 
 // mensajesNegocio traduce los códigos de los stored procedures a texto para el usuario.
@@ -104,6 +113,30 @@ var mensajesNegocio = map[string]string{ // #nosec G101
 	"MFA_SECRETO_INVALIDO":            "No se pudo preparar la verificación en dos pasos. Vuelve a intentarlo.",
 	"MFA_YA_ACTIVO":                   "La verificación en dos pasos ya está activa. Para cambiarla, pide a un administrador que la restablezca.",
 	"MFA_CODIGO_REUTILIZADO":          "Ese código ya se usó. Espera el siguiente.",
+
+	"APP_NO_ENCONTRADA":           "La aplicación no existe.",
+	"APP_NOMBRE_INVALIDO":         "El nombre debe tener entre 2 y 80 caracteres.",
+	"APP_NOMBRE_DUPLICADO":        "Ya existe una aplicación con ese nombre.",
+	"APP_DESCRIPCION_INVALIDA":    "La descripción no puede superar los 300 caracteres.",
+	"APP_TIPO_INVALIDO":           "El tipo de aplicación no es válido.",
+	"APP_CLIENT_ID_INVALIDO":      "No se pudo generar el identificador de la aplicación. Vuelve a intentarlo.",
+	"APP_SECRETO_INVALIDO":        "No se pudo generar el secreto. Vuelve a intentarlo.",
+	"APP_URL_INICIO_INVALIDA":     "La URL de inicio debe ser una dirección https completa, de hasta 500 caracteres.",
+	"APP_URL_LOGOUT_INVALIDA":     "La URL de logout debe ser una dirección https completa, de hasta 500 caracteres.",
+	"APP_URL_ACCESO_INVALIDA":     "La URL de consulta de acceso debe ser una dirección https completa, de hasta 500 caracteres.",
+	"APP_REDIRECT_URIS_INVALIDAS": "Escribe entre 1 y 10 direcciones de retorno, una por línea.",
+	"APP_REDIRECT_URI_INVALIDA":   "Cada dirección de retorno debe ser una dirección https completa, sin #, de hasta 500 caracteres.",
+	"APP_REDIRECT_URI_DUPLICADA":  "Hay una dirección de retorno repetida.",
+	"APP_ESTADO_INVALIDO":         "El estado indicado no es válido.",
+	"APP_SIN_PROBAR":              "Antes de activar la aplicación debes probar la conexión con éxito.",
+	"APP_SIN_SECRETO":             "La aplicación no tiene un secreto vigente. Rota el secreto antes de activarla.",
+	"APP_ES_PUBLICA":              "Las aplicaciones públicas no usan secreto.",
+	"APP_GRACIA_INVALIDA":         "El periodo de gracia debe estar entre 0 y 168 horas.",
+	"APP_SECRETO_NO_ENCONTRADO":   "El secreto no existe o ya estaba revocado.",
+	"APP_NO_HABILITADA":           "La aplicación no está habilitada para este tenant.",
+	"APP_ORDEN_INVALIDO":          "El orden debe estar entre 0 y 1000.",
+	"APP_NOMBRE_VISIBLE_INVALIDO": "El nombre visible no puede superar los 80 caracteres.",
+	"LLAVE_INVALIDA":              "No se pudo guardar la llave de firma.",
 }
 
 const mensajeNegocioGenerico = "No se pudo completar la operación. Revisa los datos."

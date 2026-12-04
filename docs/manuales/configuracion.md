@@ -146,6 +146,7 @@ Estas reglas se aplicarán al inicio de sesión cuando esa función esté dispon
 - [Administrar campos personalizados](../guias/configuracion/administrar-campos-personalizados.md)
 - [Revisar la auditoría](../guias/configuracion/revisar-la-auditoria.md)
 - [Revisar los eventos de seguridad](../guias/configuracion/revisar-los-eventos-de-seguridad.md)
+- [Configurar el baúl de la organización](../guias/configuracion/configurar-el-baul.md) (ver también el [Manual del baúl](baul.md))
 
 ## Preguntas frecuentes
 

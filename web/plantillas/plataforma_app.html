@@ -1,0 +1,144 @@
+{{define "contenido"}}
+{{$ruta := printf "%s/plataforma/apps/%d" .Prefijo .Datos.App.ID}}
+<p><a href="{{.Prefijo}}/plataforma/apps">Aplicaciones</a></p>
+<h1>{{.Datos.App.Nombre}}</h1>
+<p>
+  <span class="estado estado--{{.Datos.App.Estado}}">{{if .Datos.App.Activa}}Activa{{else}}Inactiva{{end}}</span>
+  · {{template "tipo_app" .Datos.App.Tipo}}
+  · {{if .Datos.App.Probada}}Conexión probada{{else}}Conexión sin probar{{end}}
+</p>
+
+<h2>Estado</h2>
+<section class="tarjeta">
+  <h3>Probar conexión</h3>
+  <p>Baúl hace una consulta de prueba a la URL de consulta de acceso, igual a las que hará cada vez que alguien abra su baúl. Es obligatorio antes de activar.</p>
+  <form method="post" action="{{$ruta}}/probar">
+    <button class="boton{{if .Datos.App.Probada}} boton--secundario{{end}}" type="submit">Probar conexión</button>
+  </form>
+</section>
+<section class="tarjeta">
+  {{if .Datos.App.Activa}}
+  <h3>Desactivar</h3>
+  <p>La aplicación desaparece de todos los baúles de inmediato.</p>
+  <form method="post" action="{{$ruta}}/estado">
+    <input type="hidden" name="estado" value="inactiva">
+    <button class="boton boton--peligro" type="submit">Desactivar</button>
+  </form>
+  {{else}}
+  <h3>Activar</h3>
+  <p>Una aplicación activa aparece en el baúl de los tenants que la tienen habilitada.</p>
+  <form method="post" action="{{$ruta}}/estado">
+    <input type="hidden" name="estado" value="activa">
+    <button class="boton" type="submit">Activar</button>
+  </form>
+  {{end}}
+</section>
+
+<h2>Datos</h2>
+<form class="formulario" method="post" action="{{$ruta}}">
+  {{template "campos_app" .Datos.Edicion}}
+  <p class="nota">Si cambias la URL de consulta de acceso, la aplicación queda inactiva hasta que vuelvas a probar la conexión.</p>
+  <button class="boton" type="submit">Guardar</button>
+</form>
+
+<h2>Ícono</h2>
+<section class="tarjeta">
+  {{if .Datos.App.HuellaIcono}}
+  <img class="tarjeta__imagen" src="{{.Prefijo}}/apps/{{.Datos.App.ID}}/icono?v={{.Datos.App.HuellaIcono}}" alt="Ícono actual">
+  {{else}}
+  <p class="tarjeta__vacia">Sin ícono: el baúl muestra las iniciales de la aplicación.</p>
+  {{end}}
+  <p class="nota">Cuadrado. PNG, JPG o WebP. Máximo 512 KB y 1024 × 1024 píxeles. No se aceptan archivos SVG.</p>
+  <form method="post" action="{{$ruta}}/icono" enctype="multipart/form-data">
+    <label for="archivo">Archivo</label>
+    <input id="archivo" name="archivo" type="file" accept="image/png,image/jpeg,image/webp" required>
+    <button class="boton boton--secundario" type="submit">Subir ícono</button>
+  </form>
+</section>
+
+<h2>Variables para la aplicación</h2>
+<section class="tarjeta">
+  <p>Copia este bloque en la configuración de la aplicación.</p>
+  <pre class="bloque">{{.Datos.Variables}}</pre>
+</section>
+
+{{if .Datos.App.Confidencial}}
+<h2>Secretos</h2>
+<div class="tabla-marco">
+<table class="tabla">
+  <thead>
+    <tr><th>Creado</th><th>Situación</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Secretos}}
+    <tr>
+      <td>{{fecha .Creado}}</td>
+      <td>
+        {{if eq .Situacion "vigente"}}<span class="estado estado--activa">Vigente</span>
+        {{else if eq .Situacion "en_gracia"}}<span class="estado estado--aviso">En gracia hasta {{fecha .Expira}}</span>
+        {{else if eq .Situacion "vencido"}}<span class="estado estado--inactiva">Vencido</span>
+        {{else}}<span class="estado estado--inactiva">Revocado</span>{{end}}
+      </td>
+      <td>
+        {{if .Revocable}}
+        <form method="post" action="{{$ruta}}/secretos/{{.ID}}/revocar">
+          <button class="boton boton--peligro" type="submit">Revocar</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+    {{else}}
+    <tr><td colspan="3">La aplicación no tiene secretos.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+</div>
+<section class="tarjeta">
+  <h3>Rotar secreto</h3>
+  <p>Se emite un secreto nuevo. Los secretos actuales siguen funcionando durante el periodo de gracia, para que el equipo de la aplicación cambie el suyo sin cortes.</p>
+  <form method="post" action="{{$ruta}}/secreto">
+    <label for="gracia_horas">Periodo de gracia (horas)</label>
+    <input id="gracia_horas" name="gracia_horas" type="number" min="0" max="168" value="{{.Datos.Gracia}}" required>
+    <p class="nota">De 0 a 168 horas. Con 0, los secretos actuales dejan de funcionar al instante.</p>
+    <button class="boton" type="submit">Rotar secreto</button>
+  </form>
+</section>
+{{end}}
+
+<h2>Tenants</h2>
+<div class="tabla-marco">
+<table class="tabla">
+  <thead>
+    <tr><th>Tenant</th><th>Código</th><th>En su baúl</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+    {{range .Datos.Tenants}}
+    <tr>
+      <td>{{.Nombre}}</td>
+      <td>{{.Codigo}}</td>
+      <td>{{if .Visible}}Visible{{else}}Oculta por el tenant{{end}}</td>
+      <td>
+        <form method="post" action="{{$ruta}}/tenants">
+          <input type="hidden" name="codigo" value="{{.Codigo}}">
+          <input type="hidden" name="accion" value="quitar">
+          <button class="boton boton--peligro" type="submit">Quitar</button>
+        </form>
+      </td>
+    </tr>
+    {{else}}
+    <tr><td colspan="4">Ningún tenant tiene habilitada esta aplicación.</td></tr>
+    {{end}}
+  </tbody>
+</table>
+</div>
+<section class="tarjeta">
+  <h3>Habilitar para un tenant</h3>
+  <form method="post" action="{{$ruta}}/tenants">
+    <input type="hidden" name="accion" value="habilitar">
+    <label for="codigo">Código del tenant</label>
+    <input id="codigo" name="codigo" required maxlength="32" autocomplete="off">
+    <p class="nota">Es el código que aparece en la pantalla Tenants.</p>
+    <button class="boton" type="submit">Habilitar</button>
+  </form>
+</section>
+{{end}}

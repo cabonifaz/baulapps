@@ -3,6 +3,7 @@ module github.com/cabonifaz/baulapps
 go 1.27.4
 
 require (
+	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/pquerna/otp v1.5.0

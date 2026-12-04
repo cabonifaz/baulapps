@@ -54,6 +54,7 @@ Nadie más ve el menú **Plataforma**.
 - [Crear un tenant](../guias/plataforma/crear-un-tenant.md)
 - [Suspender o reactivar un tenant](../guias/plataforma/suspender-o-reactivar-un-tenant.md)
 - [Crear el administrador de un tenant](../guias/plataforma/crear-el-administrador-de-un-tenant.md)
+- El registro de aplicaciones (Plataforma → Aplicaciones) tiene su propio [Manual de aplicaciones](aplicaciones.md).
 
 ## Preguntas frecuentes
 

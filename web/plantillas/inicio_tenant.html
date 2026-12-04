@@ -1,8 +1,75 @@
 {{define "contenido"}}
 <h1>Baúl de {{.Tenant.Nombre}}</h1>
-<p class="entrada">Hola, {{.Identidad.Nombre}}. Aquí aparecerán tus aplicaciones.</p>
+<p class="entrada">Hola, {{.Identidad.Nombre}}. Estas son tus aplicaciones.</p>
+
+{{if not .Datos.HayApps}}
 <section class="vacio" aria-labelledby="sin-apps">
   <h2 id="sin-apps">Tu baúl aún está vacío</h2>
-  <p>Cuando tu administrador te dé acceso a una aplicación, la verás en esta pantalla.</p>
+  <p>Cuando tu organización tenga aplicaciones, las verás en esta pantalla.</p>
+</section>
+{{else}}
+<section class="baul" aria-labelledby="baul-titulo">
+  <div class="baul__tapa">
+    <h2 class="baul__titulo" id="baul-titulo">Mis aplicaciones</h2>
+    <form class="buscador" method="get" action="{{.Prefijo}}/">
+      <label for="buscar">Buscar</label>
+      <input id="buscar" name="buscar" type="search" value="{{.Datos.Busqueda}}" maxlength="80">
+      <input type="hidden" name="filtro" value="{{.Datos.Filtro}}">
+      <button class="boton boton--cabecera" type="submit">Buscar</button>
+    </form>
+  </div>
+  <nav class="baul__filtros" aria-label="Filtros">
+    {{range .Datos.Filtros}}<a class="baul__filtro{{if .Activo}} baul__filtro--activo{{end}}" href="{{.Ruta}}"{{if .Activo}} aria-current="true"{{end}}>{{.Texto}}</a>
+    {{end}}
+  </nav>
+
+  {{if .Datos.Vacio}}
+  <div class="baul__compartimento">
+    <p class="nota">No hay aplicaciones que coincidan con el filtro o la búsqueda.</p>
+  </div>
+  {{end}}
+
+  {{if .Datos.ConAcceso}}
+  <div class="baul__compartimento">
+    <h3>Con acceso</h3>
+    <ul class="apps">
+      {{range .Datos.ConAcceso}}
+      <li class="app">
+        {{template "icono_app" .}}
+        <div class="app__texto">
+          <span class="app__nombre">{{.Nombre}}</span>
+          {{with .Acceso.Rol}}<span class="app__rol">{{.}}</span>{{end}}
+          {{with .Descripcion}}<span class="app__descripcion">{{.}}</span>{{end}}
+        </div>
+        <a class="boton app__abrir" href="{{.URLInicio}}" rel="noopener noreferrer">Abrir<span class="oculto"> {{.Nombre}}</span></a>
+      </li>
+      {{end}}
+    </ul>
+  </div>
+  {{end}}
+
+  {{if .Datos.SinAcceso}}
+  <div class="baul__compartimento">
+    <h3>Sin acceso</h3>
+    <ul class="apps">
+      {{range .Datos.SinAcceso}}
+      <li class="app app--bloqueada">
+        {{template "icono_app" .}}
+        <div class="app__texto">
+          <span class="app__nombre">{{.Nombre}}</span>
+          {{if .Indisponible}}
+          <span class="app__rol">No pudimos consultar esta aplicación. Vuelve a intentarlo en unos minutos.</span>
+          {{else}}
+          <span class="app__rol">Tu usuario no está registrado en esta aplicación.</span>
+          {{end}}
+        </div>
+      </li>
+      {{end}}
+    </ul>
+  </div>
+  {{end}}
 </section>
 {{end}}
+{{end}}
+
+{{define "icono_app"}}{{if .RutaIcono}}<img class="app__icono" src="{{.RutaIcono}}" alt="">{{else}}<span class="app__icono" aria-hidden="true">{{.Iniciales}}</span>{{end}}{{end}}

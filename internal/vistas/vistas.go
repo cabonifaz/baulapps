@@ -30,6 +30,7 @@ var paginas = []string{
 	"config_preferencias", "config_seguridad", "config_campos", "config_auditoria", "config_eventos",
 	"ingresar", "ingresar_mfa", "recuperar", "cuenta", "cuenta_mfa",
 	"usuarios", "usuario", "codigo_acceso", "plataforma_administrador",
+	"plataforma_apps", "plataforma_app", "app_secreto", "config_baul",
 }
 
 // FuenteMarca entrega la marca publicada de un tenant (normalmente la caché en memoria).

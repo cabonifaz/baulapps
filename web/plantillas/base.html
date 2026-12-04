@@ -35,6 +35,7 @@
       {{if .Identidad.EsSuperAdmin}}
       <span class="menu__grupo">Plataforma</span>
       {{template "enlace_menu" (enlace . "tenants" "/plataforma/tenants" "Tenants")}}
+      {{template "enlace_menu" (enlace . "apps" "/plataforma/apps" "Aplicaciones")}}
       {{end}}
       <span class="menu__grupo">Configuración</span>
       {{template "enlace_menu" (enlace . "identidad" "/configuracion/identidad" "Identidad")}}
@@ -42,6 +43,7 @@
       {{template "enlace_menu" (enlace . "preferencias" "/configuracion/preferencias" "Preferencias")}}
       {{template "enlace_menu" (enlace . "seguridad" "/configuracion/seguridad" "Seguridad")}}
       {{template "enlace_menu" (enlace . "campos" "/configuracion/campos" "Campos personalizados")}}
+      {{template "enlace_menu" (enlace . "baul" "/configuracion/baul" "Baúl")}}
       {{template "enlace_menu" (enlace . "auditoria" "/configuracion/auditoria" "Auditoría")}}
       {{template "enlace_menu" (enlace . "eventos" "/configuracion/eventos" "Eventos de seguridad")}}
       {{end}}
@@ -105,4 +107,30 @@
   type="{{if eq .Tipo "numero"}}number{{else if eq .Tipo "fecha"}}date{{else}}text{{end}}"{{if eq .Tipo "numero"}} step="any"{{end}}{{if .Obligatorio}} required{{end}}>
 {{end}}
 {{end}}
+{{end}}
+
+{{define "tipo_app"}}{{if eq . "confidencial"}}Confidencial{{else}}Pública{{end}}{{end}}
+
+{{define "campos_app"}}
+  <label for="nombre">Nombre</label>
+  <input id="nombre" name="nombre" value="{{.Nombre}}" required minlength="2" maxlength="80">
+
+  <label for="descripcion">Descripción</label>
+  <textarea id="descripcion" name="descripcion" rows="2" maxlength="300">{{.Descripcion}}</textarea>
+
+  <label for="url_inicio">URL de inicio</label>
+  <input id="url_inicio" name="url_inicio" type="url" value="{{.URLInicio}}" required maxlength="500" placeholder="https://app.ejemplo.com/">
+  <p class="nota">A dónde lleva el botón Abrir del baúl.</p>
+
+  <label for="redirect_uris">Redirect URIs</label>
+  <textarea id="redirect_uris" name="redirect_uris" rows="3" required placeholder="https://app.ejemplo.com/auth/callback">{{.URIs}}</textarea>
+  <p class="nota">Direcciones exactas a las que Baúl puede devolver a la persona después de iniciar sesión. Una por línea, máximo 10.</p>
+
+  <label for="url_logout">URL de logout</label>
+  <input id="url_logout" name="url_logout" type="url" value="{{.URLLogout}}" maxlength="500" placeholder="https://app.ejemplo.com/logout">
+  <p class="nota">Opcional. A dónde avisa Baúl cuando la persona cierra su sesión.</p>
+
+  <label for="url_acceso">URL de consulta de acceso</label>
+  <input id="url_acceso" name="url_acceso" type="url" value="{{.URLAcceso}}" required maxlength="500" placeholder="https://app.ejemplo.com/api/sso/access">
+  <p class="nota">Dirección de <code>/api/sso/access</code> en la aplicación: responde si una persona está registrada y con qué rol.</p>
 {{end}}

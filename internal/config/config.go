@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -27,6 +28,9 @@ type Config struct {
 	LlaveMaestra string
 	// LimiteAccesoPorMinuto acota por IP los intentos de login, MFA y recuperación.
 	LimiteAccesoPorMinuto int
+	// URLPublica es la dirección con la que el mundo llega a la plataforma (sin barra final).
+	// Es el emisor (iss) de los tokens y la base de la dirección de las llaves públicas.
+	URLPublica string
 }
 
 // Cargar lee las variables de entorno. Si BAUL_ARCHIVO_ENV apunta a un archivo
@@ -46,6 +50,7 @@ func Cargar() (Config, error) {
 		DominioBase:  strings.ToLower(strings.Trim(os.Getenv("BAUL_DOMINIO_BASE"), ". ")),
 		LlaveMaestra: strings.TrimSpace(os.Getenv("BAUL_LLAVE_MAESTRA")),
 	}
+	cfg.URLPublica = strings.TrimRight(texto("BAUL_URL_PUBLICA", ""), "/")
 
 	var errProxies, errNivel, errTasa, errRafaga, errAcceso error
 	cfg.ProxiesConfiables, errProxies = entero("BAUL_PROXIES_CONFIABLES", 0, 0, 5)
@@ -56,6 +61,9 @@ func Cargar() (Config, error) {
 
 	if _, err := strconv.ParseUint(cfg.Puerto, 10, 16); err != nil {
 		return Config{}, fmt.Errorf("PORT inválido: %q", cfg.Puerto)
+	}
+	if err := cfg.resolverURLPublica(); err != nil {
+		return Config{}, err
 	}
 	return cfg, errors.Join(errProxies, errNivel, errTasa, errRafaga, errAcceso)
 }
@@ -138,4 +146,24 @@ func nivelLog(nombre string) (slog.Level, error) {
 		return slog.LevelError, nil
 	}
 	return slog.LevelInfo, fmt.Errorf("BAUL_LOG_NIVEL inválido: %q (debug, info, warn o error)", nombre)
+}
+
+// resolverURLPublica valida la dirección pública (https en los ambientes reales). En local
+// y en pruebas, si no se define, se usa la del propio proceso. En los demás ambientes
+// puede faltar para migrar, pero el servidor no arranca sin ella.
+func (c *Config) resolverURLPublica() error {
+	if c.URLPublica == "" {
+		if !c.EsProduccion() {
+			c.URLPublica = "http://127.0.0.1:" + c.Puerto
+		}
+		return nil
+	}
+	direccion, err := url.Parse(c.URLPublica)
+	if err != nil || direccion.Host == "" || direccion.Path != "" || direccion.RawQuery != "" || direccion.Fragment != "" {
+		return fmt.Errorf("BAUL_URL_PUBLICA inválida: %q (se espera https://dominio, sin ruta)", c.URLPublica)
+	}
+	if direccion.Scheme != "https" && (c.EsProduccion() || direccion.Scheme != "http") {
+		return fmt.Errorf("BAUL_URL_PUBLICA debe usar https: %q", c.URLPublica)
+	}
+	return nil
 }

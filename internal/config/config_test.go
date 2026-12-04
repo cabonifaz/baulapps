@@ -86,3 +86,34 @@ func TestCargarArchivoRechazaLineaInvalida(t *testing.T) {
 		t.Fatal("se esperaba error por línea inválida")
 	}
 }
+
+func TestURLPublica(t *testing.T) {
+	casos := []struct {
+		nombre, entorno, url, esperada string
+		falla                          bool
+	}{
+		{"local sin definir usa la del proceso", "local", "", "http://127.0.0.1:8080", false},
+		{"local admite http", "local", "http://baul.local:8080/", "http://baul.local:8080", false},
+		{"en producción puede faltar para migrar", "prod", "", "", false},
+		{"producción exige https", "prod", "http://baul.ejemplo.com", "", true},
+		{"producción con https", "staging", "https://baul.ejemplo.com/", "https://baul.ejemplo.com", false},
+		{"no admite ruta", "prod", "https://baul.ejemplo.com/t/acme", "", true},
+		{"no admite otros esquemas", "local", "ftp://baul.ejemplo.com", "", true},
+		{"no admite texto suelto", "local", "baul", "", true},
+	}
+	for _, caso := range casos {
+		t.Run(caso.nombre, func(t *testing.T) {
+			t.Setenv("BAUL_ARCHIVO_ENV", "")
+			t.Setenv("PORT", "8080")
+			t.Setenv("BAUL_ENTORNO", caso.entorno)
+			t.Setenv("BAUL_URL_PUBLICA", caso.url)
+			cfg, err := Cargar()
+			if (err != nil) != caso.falla {
+				t.Fatalf("error = %v, se esperaba falla = %v", err, caso.falla)
+			}
+			if err == nil && cfg.URLPublica != caso.esperada {
+				t.Fatalf("URLPublica = %q, se esperaba %q", cfg.URLPublica, caso.esperada)
+			}
+		})
+	}
+}

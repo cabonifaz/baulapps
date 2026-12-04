@@ -1,0 +1,40 @@
+{{define "contenido"}}
+<h1>Baúl</h1>
+<p>Decide qué aplicaciones ven las personas de tu organización en su baúl, en qué orden y con qué nombre.</p>
+
+<h2>Aplicaciones sin acceso</h2>
+<form class="formulario" method="post" action="{{.Prefijo}}/configuracion/baul/preferencias">
+  <label class="casilla">
+    <input type="checkbox" name="ocultar" value="1"{{if .Datos.Ocultar}} checked{{end}}> Ocultar las aplicaciones donde la persona no está registrada
+  </label>
+  <p class="nota">Si no lo marcas, esas aplicaciones aparecen bloqueadas con el aviso "Tu usuario no está registrado en esta aplicación".</p>
+  <button class="boton" type="submit">Guardar</button>
+</form>
+
+<h2>Aplicaciones</h2>
+{{range .Datos.Apps}}
+<section class="tarjeta">
+  <h3>{{.Nombre}} {{if not .Activa}}<span class="estado estado--inactiva">Inactiva en la plataforma</span>{{end}}</h3>
+  {{with .Descripcion}}<p>{{.}}</p>{{end}}
+  <form class="formulario" method="post" action="{{$.Prefijo}}/configuracion/baul/apps/{{.ID}}">
+    <label class="casilla">
+      <input type="checkbox" name="visible" value="1"{{if .Visible}} checked{{end}}> Visible en el baúl
+    </label>
+
+    <label for="nombre-{{.ID}}">Nombre visible</label>
+    <input id="nombre-{{.ID}}" name="nombre_visible" value="{{.NombreVisible}}" maxlength="80">
+    <p class="nota">Déjalo vacío para usar el nombre original.</p>
+
+    <label for="orden-{{.ID}}">Orden</label>
+    <input id="orden-{{.ID}}" name="orden" type="number" min="0" max="1000" value="{{.Orden}}" required>
+    <p class="nota">Las aplicaciones se muestran de menor a mayor.</p>
+
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+</section>
+{{else}}
+<section class="vacio">
+  <p>Tu organización todavía no tiene aplicaciones habilitadas. Las habilita el equipo de la plataforma.</p>
+</section>
+{{end}}
+{{end}}

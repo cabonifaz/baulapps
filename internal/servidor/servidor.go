@@ -14,9 +14,11 @@ import (
 	"time"
 
 	"github.com/cabonifaz/baulapps/internal/acceso"
+	"github.com/cabonifaz/baulapps/internal/apps"
 	"github.com/cabonifaz/baulapps/internal/auditoria"
 	"github.com/cabonifaz/baulapps/internal/cifrado"
 	"github.com/cabonifaz/baulapps/internal/config"
+	"github.com/cabonifaz/baulapps/internal/llaves"
 	"github.com/cabonifaz/baulapps/internal/marca"
 	"github.com/cabonifaz/baulapps/internal/middleware"
 	"github.com/cabonifaz/baulapps/internal/tenants"
@@ -49,6 +51,10 @@ type Servidor struct {
 	acceso     *acceso.Repositorio
 	usuarios   *usuarios.Repositorio
 	caja       *cifrado.Caja
+	apps       *apps.Repositorio
+	firmante   *llaves.Firmante
+	consultor  *apps.Consultor
+	accesos    *apps.CacheDeAccesos
 
 	autenticar   func(http.Handler) http.Handler
 	limiteAcceso *middleware.Limitador
@@ -66,6 +72,9 @@ func ConAutenticador(autenticar func(http.Handler) http.Handler) Opcion {
 
 // Nuevo construye el servidor y analiza las plantillas.
 func Nuevo(cfg config.Config, db *sql.DB, logger *slog.Logger, opciones ...Opcion) (*Servidor, error) {
+	if cfg.URLPublica == "" {
+		return nil, errors.New("BAUL_URL_PUBLICA es obligatoria (por ejemplo https://baul.ejemplo.com)")
+	}
 	caja, err := cifrado.Nueva(cfg.LlaveMaestra)
 	if err != nil {
 		return nil, fmt.Errorf("BAUL_LLAVE_MAESTRA: %w", err)
@@ -84,6 +93,10 @@ func Nuevo(cfg config.Config, db *sql.DB, logger *slog.Logger, opciones ...Opcio
 		acceso:     acceso.NuevoRepositorio(db),
 		usuarios:   usuarios.NuevoRepositorio(db),
 		caja:       caja,
+		apps:       apps.NuevoRepositorio(db),
+		firmante:   llaves.NuevoFirmante(db, caja, cfg.URLPublica),
+		consultor:  apps.NuevoConsultor(!cfg.EsProduccion()),
+		accesos:    apps.NuevaCacheDeAccesos(),
 	}
 	s.autenticar = s.autenticarSesion
 	intentos := max(cfg.LimiteAccesoPorMinuto, 1)
@@ -110,7 +123,7 @@ func (s *Servidor) Handler() (http.Handler, error) {
 		DominioBase:     s.cfg.DominioBase,
 		Paginas:         s.vistas,
 		Logger:          s.logger,
-		RutasPlataforma: []string{"/estaticos/", "/salud"},
+		RutasPlataforma: []string{"/estaticos/", "/salud", "/.well-known/"},
 	}
 	limitador := middleware.NuevoLimitador(s.cfg.LimitePorSegundo, s.cfg.LimiteRafaga)
 
@@ -139,6 +152,7 @@ func (s *Servidor) rutasPlataforma() (http.Handler, error) {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /salud", s.salud)
+	mux.HandleFunc("GET "+rutaLlavesJWKS, s.llavesPublicas)
 	mux.Handle("GET /estaticos/", http.StripPrefix("/estaticos/", s.estaticos(estaticos)))
 	mux.HandleFunc("GET /{$}", s.portada)
 	mux.HandleFunc("/", s.noEncontrado)
@@ -173,10 +187,6 @@ func (s *Servidor) estaticos(archivos fs.FS) http.Handler {
 
 func (s *Servidor) portada(w http.ResponseWriter, r *http.Request) {
 	s.vistas.Mostrar(w, r, http.StatusOK, "portada", vistas.Pagina{Titulo: "Inicio"})
-}
-
-func (s *Servidor) inicioTenant(w http.ResponseWriter, r *http.Request) {
-	s.vistas.Mostrar(w, r, http.StatusOK, "inicio_tenant", vistas.Pagina{Titulo: "Inicio", Seccion: "inicio", Aviso: aviso(r)})
 }
 
 func (s *Servidor) noEncontrado(w http.ResponseWriter, r *http.Request) {

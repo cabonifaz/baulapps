@@ -1,0 +1,1 @@
+ALTER TABLE tenant_preferencias DROP COLUMN ocultar_apps_sin_acceso;

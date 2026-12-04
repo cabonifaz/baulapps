@@ -26,14 +26,17 @@ import (
 	"github.com/cabonifaz/baulapps/internal/usuarios"
 )
 
-const hostDePrueba = "baul.test"
+const (
+	hostDePrueba   = "baul.test"
+	emisorDePrueba = "http://baul.test"
+)
 
 var actorDePrueba = auditoria.Actor{IP: "192.0.2.10", Solicitud: "prueba"}
 
 // tablasPorTenant son las tablas con datos de un tenant, en orden de borrado.
 var tablasPorTenant = []string{
 	"auditoria", "eventos_seguridad", "sesiones", "codigos_acceso", "usuario_mfa", "usuario_campos", "usuarios",
-	"campos_personalizados", "tenant_imagenes", "tenant_marca",
+	"campos_personalizados", "tenant_imagenes", "tenant_marca", "tenant_apps",
 	"tenant_preferencias", "tenant_seguridad",
 }
 
@@ -195,7 +198,7 @@ const llaveDePrueba = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 
 func configDePrueba(dominioBase string) config.Config {
 	return config.Config{Entorno: "test", DominioBase: dominioBase, LimitePorSegundo: 1000, LimiteRafaga: 1000,
-		LlaveMaestra: llaveDePrueba, LimiteAccesoPorMinuto: 6000}
+		LlaveMaestra: llaveDePrueba, LimiteAccesoPorMinuto: 6000, URLPublica: emisorDePrueba}
 }
 
 // handlerConSesiones arma el servidor con el middleware de sesión real (cookies).

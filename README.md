@@ -14,9 +14,9 @@ Las reglas del proyecto están en [CLAUDE.md](CLAUDE.md).
 | 1 | Base: estructura, configuración, MySQL, migraciones, middleware, CI, Docker | Hecha |
 | 2 | Tenants y configuración (identidad, marca, preferencias, seguridad, campos, auditoría) | Hecha |
 | 3 | Usuarios y login (alta de usuarios, contraseña, MFA TOTP, bloqueo, recuperación, sesiones en MySQL) | Hecha |
-| 4 | Proveedor SSO (OIDC) | Pendiente |
-| 5 | Registro de apps | Pendiente |
-| 6 | El Baúl | Pendiente |
+| 4 | Proveedor SSO (OIDC) | Pendiente (ya existen las llaves de firma, `/.well-known/jwks.json` y los tokens de servicio) |
+| 5 | Registro de apps (alta, secretos, prueba de conexión, habilitación por tenant) | Hecha |
+| 6 | El Baúl (apps del tenant con el acceso y el rol de cada persona) | Hecha |
 | 7 | Centro de ayuda | Pendiente |
 
 ## Requisitos
